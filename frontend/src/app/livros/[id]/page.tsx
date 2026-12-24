@@ -339,10 +339,19 @@ export default function BookDetailPage() {
               </div>
 
               {/* Description */}
-              <div className="prose max-w-none">
-                <p className="text-gray-700 leading-relaxed font-inter">
-                  {book.description}
-                </p>
+              <div className="space-y-4">
+                {book.description
+                  .split(/\r?\n\s*\r?\n/)
+                  .map((paragraph) => paragraph.trim())
+                  .filter(Boolean)
+                  .map((paragraph, index) => (
+                    <p
+                      key={index}
+                      className="text-gray-700 leading-relaxed font-inter whitespace-pre-line"
+                    >
+                      {paragraph}
+                    </p>
+                  ))}
               </div>
 
               {/* Metadata Card */}
