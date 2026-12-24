@@ -1,5 +1,6 @@
 package br.com.iraquitantunoda.livrariatunoda.infrastructure.gateway.melhorenvio;
 
+import br.com.iraquitantunoda.livrariatunoda.domain.exception.BusinessException;
 import br.com.iraquitantunoda.livrariatunoda.domain.gateway.ShippingCalculator;
 import br.com.iraquitantunoda.livrariatunoda.domain.model.ShippingQuote;
 import br.com.iraquitantunoda.livrariatunoda.domain.model.vo.Money;
@@ -13,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Adapter que implementa o cálculo de frete usando o Melhor Envio.
@@ -34,13 +36,17 @@ public class MelhorEnvioShippingCalculator implements ShippingCalculator {
         try {
             var request = buildRequest(quote);
             var responses = client.calculate(request);
+            var allowedResponses = filterAllowedResponses(responses);
 
-            if (responses.isEmpty()) {
-                log.warn("Nenhuma opção de frete retornada para cotação {}", quote.getId().getValue());
-                return quote;
+            if (allowedResponses.isEmpty()) {
+                log.warn("Nenhuma opção de frete permitida retornada para cotação {}. Transportadoras: {}, Serviços: {}",
+                    quote.getId().getValue(), properties.getAllowedCarriers(), properties.getAllowedServices());
+                throw new BusinessException("Nenhuma opção de frete disponível para o CEP informado");
             }
 
-            var options = normalizeOptions(responses);
+            log.debug("Opções de frete permitidas: {} de {} retornadas", allowedResponses.size(), responses.size());
+
+            var options = normalizeOptions(allowedResponses);
 
             // Cria nova cotação com as opções calculadas
             return ShippingQuote.create(
@@ -50,11 +56,43 @@ public class MelhorEnvioShippingCalculator implements ShippingCalculator {
                 options
             );
 
+        } catch (BusinessException e) {
+            log.warn("Erro ao calcular frete para cotação {}: {}",
+                quote.getId().getValue(), e.getMessage());
+            throw e;
         } catch (Exception e) {
             log.error("Erro ao calcular frete para cotação {}: {}",
                 quote.getId().getValue(), e.getMessage());
             throw new RuntimeException("Falha ao calcular frete", e);
         }
+    }
+
+    /**
+     * Filtra as opções retornadas pelo Melhor Envio conforme transportadoras e serviços permitidos.
+     */
+    private List<MelhorEnvioCalculateResponse> filterAllowedResponses(List<MelhorEnvioCalculateResponse> responses) {
+        return responses.stream()
+            .filter(this::isAllowedCarrier)
+            .filter(this::isAllowedService)
+            .toList();
+    }
+
+    private boolean isAllowedCarrier(MelhorEnvioCalculateResponse response) {
+        if (response.company() == null || response.company().name() == null) {
+            return false;
+        }
+
+        var carrier = response.company().name().trim();
+        return properties.getAllowedCarriers() != null && properties.getAllowedCarriers().stream()
+            .filter(Objects::nonNull)
+            .anyMatch(allowed -> allowed.trim().equalsIgnoreCase(carrier));
+    }
+
+    private boolean isAllowedService(MelhorEnvioCalculateResponse response) {
+        var serviceCode = extractServiceCode(response.name());
+        return properties.getAllowedServices() != null && properties.getAllowedServices().stream()
+            .filter(Objects::nonNull)
+            .anyMatch(allowed -> allowed.trim().equalsIgnoreCase(serviceCode));
     }
 
     /**

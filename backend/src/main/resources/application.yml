@@ -63,6 +63,8 @@ melhor-envio:
   default-height: ${MELHOR_ENVIO_DEFAULT_HEIGHT:2}
   default-length: ${MELHOR_ENVIO_DEFAULT_LENGTH:20}
   calculate-endpoint: ${MELHOR_ENVIO_CALCULATE_ENDPOINT:/api/v2/me/shipment/calculate}
+  allowed-carriers: ${MELHOR_ENVIO_ALLOWED_CARRIERS:Correios}
+  allowed-services: ${MELHOR_ENVIO_ALLOWED_SERVICES:PAC,SEDEX}
 
 mercado-pago:
   base-url: ${MERCADO_PAGO_BASE_URL:https://api.mercadopago.com}

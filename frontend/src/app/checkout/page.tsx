@@ -911,7 +911,7 @@ export default function CheckoutPage() {
                   <div className="rounded-2xl border border-[#2F5D8C]/10 bg-[#F7F6F2] p-5">
                     <div className="flex items-center justify-between">
                       <p className="font-inter text-sm text-[#2E2E2E] font-semibold">
-                        Frete (Melhor Envio)
+                        Frete (Correios)
                       </p>
                       <button
                         type="button"

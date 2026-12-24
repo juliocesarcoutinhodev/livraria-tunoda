@@ -8,6 +8,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.validation.annotation.Validated;
 
+import java.util.List;
+
 /**
  * Propriedades de configuração da API do Melhor Envio.
  * Valores configurados em application.yml.
@@ -50,5 +52,10 @@ public class MelhorEnvioProperties {
     // Endpoint da API - configurável caso a API mude
     @NotBlank(message = "Endpoint de calculo de frete e obrigatorio")
     private String calculateEndpoint;
+
+    // Transportadoras e serviços permitidos na cotação (ex: Correios / PAC, SEDEX)
+    private List<String> allowedCarriers;
+
+    private List<String> allowedServices;
 }
 
