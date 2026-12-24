@@ -6,15 +6,12 @@ import org.springframework.http.client.ClientHttpRequestExecution;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.http.client.ClientHttpResponse;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.util.stream.Collectors;
 
 /**
- * Interceptor para logar requests e responses da API do Melhor Envio.
- * Útil para debug e troubleshooting da integração.
+ * Interceptor de diagnóstico para chamadas ao Melhor Envio.
+ * Registra apenas metadados seguros (método, caminho, status e duração).
+ * Cabeçalhos e corpos não são registrados para evitar exposição de credenciais e dados pessoais.
  */
 @Slf4j
 public class MelhorEnvioLoggingInterceptor implements ClientHttpRequestInterceptor {
@@ -26,39 +23,39 @@ public class MelhorEnvioLoggingInterceptor implements ClientHttpRequestIntercept
         ClientHttpRequestExecution execution
     ) throws IOException {
 
-        logRequest(request, body);
+        if (!log.isDebugEnabled()) {
+            return execution.execute(request, body);
+        }
 
-        var response = execution.execute(request, body);
+        var startedAt = System.nanoTime();
+        var method = request.getMethod().name();
+        var path = request.getURI().getPath();
 
-        logResponse(response);
+        try {
+            var response = execution.execute(request, body);
 
-        return response;
-    }
+            log.debug(
+                "Melhor Envio request: method={} path={} status={} durationMs={}",
+                method,
+                path,
+                response.getStatusCode().value(),
+                elapsedMs(startedAt)
+            );
 
-    private void logRequest(HttpRequest request, byte[] body) {
-        if (log.isDebugEnabled()) {
-            log.debug("===========================Request Begin===========================");
-            log.debug("URI         : {}", request.getURI());
-            log.debug("Method      : {}", request.getMethod());
-            log.debug("Headers     : {}", request.getHeaders());
-            log.debug("Request body: {}", new String(body, StandardCharsets.UTF_8));
-            log.debug("===========================Request End=============================");
+            return response;
+        } catch (IOException | RuntimeException e) {
+            log.debug(
+                "Melhor Envio request failed: method={} path={} durationMs={} error={}",
+                method,
+                path,
+                elapsedMs(startedAt),
+                e.getClass().getSimpleName()
+            );
+            throw e;
         }
     }
 
-    private void logResponse(ClientHttpResponse response) throws IOException {
-        if (log.isDebugEnabled()) {
-            var body = new BufferedReader(new InputStreamReader(response.getBody(), StandardCharsets.UTF_8))
-                .lines()
-                .collect(Collectors.joining("\n"));
-
-            log.debug("===========================Response Begin==========================");
-            log.debug("Status code  : {}", response.getStatusCode());
-            log.debug("Status text  : {}", response.getStatusText());
-            log.debug("Headers      : {}", response.getHeaders());
-            log.debug("Response body: {}", body);
-            log.debug("===========================Response End============================");
-        }
+    private long elapsedMs(long startedAt) {
+        return (System.nanoTime() - startedAt) / 1_000_000;
     }
 }
-

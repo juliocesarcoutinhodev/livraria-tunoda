@@ -44,7 +44,6 @@ public class MelhorEnvioClient {
     )
     public List<MelhorEnvioCalculateResponse> calculate(MelhorEnvioCalculateRequest request) {
         log.info("Calculando frete via Melhor Envio para {} produtos", request.products().size());
-        log.debug("Request completo: {}", request);
 
         try {
             var response = restTemplate.postForObject(
@@ -57,8 +56,6 @@ public class MelhorEnvioClient {
                 log.warn("Melhor Envio retornou resposta vazia");
                 return List.of();
             }
-
-            log.debug("Response completo do Melhor Envio: {}", Arrays.toString(response));
 
             var validOptions = Arrays.stream(response)
                 .filter(option -> !option.hasError())
@@ -80,7 +77,7 @@ public class MelhorEnvioClient {
             return validOptions;
 
         } catch (RestClientException e) {
-            log.error("Erro ao calcular frete via Melhor Envio: {}", e.getMessage());
+            log.error("Erro ao calcular frete via Melhor Envio: {}", e.getClass().getSimpleName());
             throw e;
         }
     }

@@ -43,7 +43,6 @@ public class MercadoPagoClient {
     )
     public MercadoPagoPreferenceResponse createPreference(MercadoPagoPreferenceRequest request) {
         log.info("Criando preferência de pagamento no Mercado Pago");
-        log.debug("Request completo: {}", request);
 
         try {
             var response = restTemplate.postForObject(
@@ -57,12 +56,11 @@ public class MercadoPagoClient {
             }
 
             log.info("Preferência criada com sucesso. ID: {}", response.id());
-            log.debug("Response completo: {}", response);
 
             return response;
 
         } catch (RestClientException e) {
-            log.error("Erro ao criar preferência no Mercado Pago: {}", e.getMessage());
+            log.error("Erro ao criar preferência no Mercado Pago: {}", e.getClass().getSimpleName());
             throw new MercadoPagoException("Falha ao criar preferência de pagamento", e);
         }
     }
@@ -91,12 +89,11 @@ public class MercadoPagoClient {
             }
 
             log.info("Detalhes do pagamento obtidos. Status: {}", response.status());
-            log.debug("Response completo: {}", response);
 
             return response;
 
         } catch (RestClientException e) {
-            log.error("Erro ao buscar detalhes do pagamento no Mercado Pago: {}", e.getMessage());
+            log.error("Erro ao buscar detalhes do pagamento no Mercado Pago: {}", e.getClass().getSimpleName());
             throw new MercadoPagoException("Falha ao consultar pagamento no Mercado Pago", e);
         }
     }

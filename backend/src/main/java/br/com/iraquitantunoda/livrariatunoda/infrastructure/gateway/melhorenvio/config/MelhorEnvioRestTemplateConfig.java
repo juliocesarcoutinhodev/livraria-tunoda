@@ -3,7 +3,6 @@ package br.com.iraquitantunoda.livrariatunoda.infrastructure.gateway.melhorenvio
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.client.BufferingClientHttpRequestFactory;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestTemplate;
 
@@ -30,7 +29,7 @@ public class MelhorEnvioRestTemplateConfig {
             .defaultHeader("Accept", "application/json")
             .defaultHeader("Content-Type", "application/json")
             .defaultHeader("Authorization", "Bearer " + properties.getToken())
-            .requestFactory(() -> new BufferingClientHttpRequestFactory(new SimpleClientHttpRequestFactory()))
+            .requestFactory(SimpleClientHttpRequestFactory::new)
             .interceptors(List.of(new MelhorEnvioLoggingInterceptor()))
             .build();
     }
