@@ -1,0 +1,48 @@
+name: ${APP_NAME:?defina APP_NAME}
+
+services:
+  app:
+    image: ${APP_IMAGE:?defina APP_IMAGE com digest repo@sha256:...}
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: ${APP_PORT:-3000}
+    expose:
+      - "${APP_PORT:-3000}"
+    networks:
+      - internal
+      - proxy
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache
+    stop_grace_period: 15s
+    mem_limit: 512m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:${APP_PORT:-3000}/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.${APP_NAME}.rule=Host(`${APP_DOMAIN:?defina APP_DOMAIN}`)
+      - traefik.http.routers.${APP_NAME}.entrypoints=websecure
+      - traefik.http.routers.${APP_NAME}.tls.certresolver=letsencrypt
+      - traefik.http.routers.${APP_NAME}.middlewares=security-headers@file
+      - traefik.http.services.${APP_NAME}.loadbalancer.server.port=${APP_PORT:-3000}
+
+networks:
+  proxy:
+    external: true
+  internal:
+    internal: true
