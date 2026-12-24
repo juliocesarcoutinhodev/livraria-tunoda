@@ -21,7 +21,7 @@ O link de cada entrega abre seu escopo, frentes, testes e critério de saída no
 
 | Entrega | Depende de | Execução | Validação | Próxima verificação ou parte pendente | Evidência |
 | --- | --- | --- | --- | --- | --- |
-| [E01](10-ROADMAP.md#L60) · Contenção de dados sensíveis | — | Em andamento | Não iniciada | Concluir SEG-01 (rotação das credenciais de desenvolvimento e revisão do histórico) e corrigir SEG-08. Registrar apenas a situação e a referência restrita. | `backend/.env` retirado do rastreamento em 24/12/2026; arquivo local preservado e ignorado. |
+| [E01](10-ROADMAP.md#L60) · Contenção de dados sensíveis | — | Em andamento | Parcial | Concluir SEG-01 (rotação das credenciais de desenvolvimento e decisão sobre o histórico) e concluir T01 com marcadores sintéticos nos logs da aplicação. | `backend/.env` retirado do rastreamento; SEG-08 corrigido em Melhor Envio e Mercado Pago com 6 testes novos; suíte backend 190/190. |
 | [E02](10-ROADMAP.md#L71) · Referência verificável da V1 | — | Planejada | Não iniciada | Reproduzir o fluxo afetado da V1. Retomar migrações e navegadores a cada mudança aplicável. | — |
 | [E03](10-ROADMAP.md#L82) · Sessão e proteção dos caminhos existentes | E02 | Planejada | Não iniciada | Separar atendimento e consulta pública. Repetir a matriz com clientes em E04 e pedidos próprios em E09. | — |
 | [E04](10-ROADMAP.md#L93) · Cadastro, acesso e mensagens no Mailpit | E03 | Planejada | Não iniciada | Verificar cadastro, bloqueio em duas sessões e três mensagens de conta. Integrar o retorno ao carrinho em E09. | — |
@@ -163,7 +163,7 @@ Os links abrem as linhas de teste com os RNFs e os achados associados. As entreg
 
 | Cenário e foco | Entregas | Situação | Variante e evidência |
 | --- | --- | --- | --- |
-| [T01](09-PLANO-DE-TESTES.md#L184) · Configurações e registros sem dados protegidos | E01, E13 | NE | — |
+| [T01](09-PLANO-DE-TESTES.md#L184) · Configurações e registros sem dados protegidos | E01, E13 | Parcial | Interceptores de Melhor Envio e Mercado Pago validados com marcadores sintéticos em testes unitários e suíte 190/190 no backend. Faltam verificação ponta a ponta em logs com DEBUG, rotação das credenciais e decisão sobre o histórico. |
 | [T02](09-PLANO-DE-TESTES.md#L185) · Build reproduzível e verificações do frontend | E02, E13 | NE | — |
 | [T03](09-PLANO-DE-TESTES.md#L186) · Base vazia e atualização da V1 em PostgreSQL 17 | E02, E13 | NE | — |
 | [T04](09-PLANO-DE-TESTES.md#L192) · Revogação após falha e renovação simultânea ao bloqueio | E03, E04 | NE | — |
@@ -254,5 +254,6 @@ Registrar as versões da API e da web, a situação do esquema e do armazenament
 | 24/12/2026 | 00.11 | Controle inicial criado com as 13 entregas planejadas e sem testes executados nesta etapa. | [Roadmap](10-ROADMAP.md) e [plano de testes](09-PLANO-DE-TESTES.md). Prosseguir para a revisão 00.12. |
 | 24/12/2026 | 00.12 | Revisão documental concluída. Aviso de transição para o desenvolvimento na entrega da revisão. Todas as entregas seguem planejadas. | [Resultado, ressalvas e escopo inicial](12-REVISAO-GERAL.md). Nenhuma ação operacional executada. |
 | 24/12/2026 | E01 | Início da contenção: `backend/.env` retirado do rastreamento do Git e mantido apenas local, ignorado por `backend/.gitignore`. Credenciais confirmadas como de desenvolvimento, sem ambiente em produção. Rotação, revisão do histórico e SEG-08 pendentes. | [SEG-01 e SEG-08](06-DEBITOS-TECNICOS.md). Próximo passo: corrigir o interceptor de frete (SEG-08) e executar T01. |
+| 24/12/2026 | E01 | SEG-08 corrigido: interceptores de Melhor Envio e Mercado Pago registram apenas método, caminho, status e duração; removidos os dumps de requisição/resposta dos clients; buffering de requisição removido dos RestTemplates. Testes com marcadores sintéticos adicionados. | `MelhorEnvioLoggingInterceptorTest` e `MercadoPagoLoggingInterceptorTest`; `./mvnw test` com 190 testes aprovados. Próximo passo: decidir rotação/histórico e concluir T01, depois iniciar E02. |
 
 **Próximo registro previsto** — conclusão da contenção de E01 (SEG-01 e SEG-08) e início de E02. Omitir valores, dados pessoais e conteúdo de arquivos de ambiente.

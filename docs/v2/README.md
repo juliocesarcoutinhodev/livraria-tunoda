@@ -4,7 +4,7 @@ A V2 mantém a operação da livraria e acrescenta contas de clientes, acompanha
 
 **Última etapa concluída em 24/12/2026** — 00.12, [revisão geral](12-REVISAO-GERAL.md). O planejamento está concluído com decisões pendentes por entrega.
 
-**Etapa em andamento** — [E01 · Contenção de dados sensíveis](10-ROADMAP.md#L60), iniciada em 24/12/2026. `backend/.env` foi retirado do rastreamento do Git; a rotação das credenciais de desenvolvimento, a revisão do histórico e a correção do `SEG-08` seguem pendentes.
+**Etapa em andamento** — [E01 · Contenção de dados sensíveis](10-ROADMAP.md#L60), iniciada em 24/12/2026. `backend/.env` foi retirado do rastreamento do Git e o `SEG-08` foi corrigido com testes; a rotação das credenciais de desenvolvimento, a revisão do histórico e a conclusão de T01 seguem pendentes.
 
 A etapa 00 organiza o planejamento. O progresso abaixo mede a documentação produzida. O código da V2, as migrations e a infraestrutura continuam pendentes, exceto o recorte inicial de E01.
 
