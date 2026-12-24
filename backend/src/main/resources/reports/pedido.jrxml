@@ -1,10 +1,12 @@
-<!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 7.0.3-41034ca841d452f3305ba55b9042260aaa1ab5dd  -->
-<jasperReport name="PedidoVendaView" language="java" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="a6c659e0-9121-4c88-b095-6d0ac2ed12ff">
+<!-- Created with Jaspersoft Studio version 7.1.1.final using JasperReports Library version 7.1.1-e809d955  -->
+<jasperReport name="PedidoVendaView" language="java" dpi="72" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="a6c659e0-9121-4c88-b095-6d0ac2ed12ff">
 	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="livraria"/>
 	<parameter name="ORDER_ID" class="java.lang.String">
-		<defaultValueExpression><![CDATA["b50d5545-dff3-408c-a67f-e923fdf2c476"]]></defaultValueExpression>
+		<defaultValueExpression><![CDATA["59b884eb-ca63-46ba-a0fe-97dd7f9620c2"]]></defaultValueExpression>
 	</parameter>
-	<parameter name="SUBREPORT" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="SUBREPORT" class="java.lang.String">
+		<defaultValueExpression><![CDATA["/home/julio/Projects/livraria-tunoda/backend/src/main/resources/reports/sub/itens_pedido.jasper"]]></defaultValueExpression>
+	</parameter>
 	<query language="SQL"><![CDATA[SELECT * FROM vw_order_report WHERE order_id = $P{ORDER_ID}]]></query>
 	<field name="order_id" class="java.lang.String"/>
 	<field name="customer_name" class="java.lang.String"/>
@@ -57,11 +59,11 @@
 	<detail>
 		<band height="60">
 			<element kind="subreport" uuid="ce6e508a-9667-4b33-80a3-3f18509e4734" x="0" y="5" width="555" height="50">
-				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
-				<expression><![CDATA[$P{SUBREPORT}]]></expression>
 				<parameter name="ORDER_ID_PARAM">
 					<expression><![CDATA[$F{order_id}]]></expression>
 				</parameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<expression><![CDATA[$P{SUBREPORT}]]></expression>
 			</element>
 		</band>
 	</detail>
