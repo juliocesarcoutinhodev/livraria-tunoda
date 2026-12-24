@@ -2,16 +2,16 @@
 
 [Índice](README.md) · [Roadmap](10-ROADMAP.md) · [Plano de testes](09-PLANO-DE-TESTES.md) · Etapa 00.11 · Registro inicial em 24/12/2026
 
-**Fase atual — planejamento concluído em 24/12/2026.** A [revisão geral](12-REVISAO-GERAL.md) encerra a etapa 00. O desenvolvimento ainda não começou. O quadro acompanha as entregas futuras.
+**Fase atual — desenvolvimento iniciado em 24/12/2026.** A [revisão geral](12-REVISAO-GERAL.md) encerrou a etapa 00. A entrega E01 está em andamento; as demais seguem planejadas. O quadro acompanha as entregas.
 
-| Indicador | Posição inicial |
+| Indicador | Posição atual |
 | --- | --- |
-| Entregas | 13 planejadas de 13. Nenhuma em execução, implementada, validada ou publicada. |
+| Entregas | 13 planejadas de 13. E01 em execução; nenhuma implementada, validada ou publicada. |
 | Decisões | 32 decisões de escopo aprovadas. 11 questões de negócio e 9 parâmetros em aberto. 15 propostas arquiteturais em avaliação. |
 | Verificação | 6 comparações com a V1, 66 critérios funcionais e 35 cenários técnicos previstos. Nenhuma execução registrada neste controle. |
-| Referência | Código em `46e1ae4`. A revisão `88f4282` atualizou apenas o índice da V2. A referência efetiva deve ser conferida antes de cada entrega. |
+| Referência | Código em `46e1ae4`. A revisão `be161d6` concluiu o planejamento documental. A referência efetiva deve ser conferida antes de cada entrega. |
 
-**Passagem ao desenvolvimento** — o aviso acompanha a entrega de 00.12. O [escopo inicial de E01](12-REVISAO-GERAL.md#passagem-para-e01) identifica componentes, impactos e verificações. Operações sobre credenciais, histórico, ambientes e publicação continuam fora desta revisão.
+**Passagem ao desenvolvimento** — o aviso acompanha a entrega de 00.12. O [escopo inicial de E01](12-REVISAO-GERAL.md#passagem-para-e01) identifica componentes, impactos e verificações. E01 foi iniciada em 24/12/2026.
 
 **Acesso rápido** · [Entregas](#entregas) · [Decisões](#decisões) · [Verificações](#verificações) · [Evidências](#evidências-e-ocorrências) · [Publicações](#publicações-e-recuperação) · [Histórico](#histórico)
 
@@ -21,7 +21,7 @@ O link de cada entrega abre seu escopo, frentes, testes e critério de saída no
 
 | Entrega | Depende de | Execução | Validação | Próxima verificação ou parte pendente | Evidência |
 | --- | --- | --- | --- | --- | --- |
-| [E01](10-ROADMAP.md#L60) · Contenção de dados sensíveis | — | Planejada | Não iniciada | Conter SEG-01 em privado e conferir SEG-08. Registrar apenas a situação e a referência restrita. | — |
+| [E01](10-ROADMAP.md#L60) · Contenção de dados sensíveis | — | Em andamento | Não iniciada | Concluir SEG-01 (rotação das credenciais de desenvolvimento e revisão do histórico) e corrigir SEG-08. Registrar apenas a situação e a referência restrita. | `backend/.env` retirado do rastreamento em 24/12/2026; arquivo local preservado e ignorado. |
 | [E02](10-ROADMAP.md#L71) · Referência verificável da V1 | — | Planejada | Não iniciada | Reproduzir o fluxo afetado da V1. Retomar migrações e navegadores a cada mudança aplicável. | — |
 | [E03](10-ROADMAP.md#L82) · Sessão e proteção dos caminhos existentes | E02 | Planejada | Não iniciada | Separar atendimento e consulta pública. Repetir a matriz com clientes em E04 e pedidos próprios em E09. | — |
 | [E04](10-ROADMAP.md#L93) · Cadastro, acesso e mensagens no Mailpit | E03 | Planejada | Não iniciada | Verificar cadastro, bloqueio em duas sessões e três mensagens de conta. Integrar o retorno ao carrinho em E09. | — |
@@ -233,7 +233,7 @@ As decisões em aberto ficam nas tabelas anteriores. Acompanhar aqui ocorrência
 
 | Entrega e origem | Ponto de atenção | Situação | Condição de encerramento ou retomada | Evidência |
 | --- | --- | --- | --- | --- |
-| E01 · SEG-01 | Material sensível versionado. Vigência e alcance desconhecidos. | Triagem privada pendente | Conferir a disposição de cada ocorrência e o resultado de T01 antes de distribuir artefatos afetados. | [Registro sem valores](06-DEBITOS-TECNICOS.md#L58) |
+| E01 · SEG-01 | Material sensível versionado; credenciais identificadas como de desenvolvimento, sem ambiente em produção. | Em andamento | Rotacionar as credenciais de desenvolvimento, decidir o tratamento do histórico Git e concluir T01 antes de distribuir artefatos. | [Registro sem valores](06-DEBITOS-TECNICOS.md#L58) |
 | E03 e E04 · V1-04 | A política do segundo login afeta o ensaio de bloqueio simultâneo. | Decisão pendente | Confirmar V2-ADR-04 e demonstrar o estado inicial das duas sessões antes do bloqueio. | [Caracterização](09-PLANO-DE-TESTES.md#L34) |
 | E12 · INT-04 | Havia alterações locais nos fontes e binários Jasper do pedido e do sub-relatório durante a preparação do controle. | Referência a conferir | Identificar a revisão dos quatro arquivos usados na geração dos PDFs e executar T27 com o artefato correspondente. | [Nota no roadmap](10-ROADMAP.md#L5) |
 
@@ -253,5 +253,6 @@ Registrar as versões da API e da web, a situação do esquema e do armazenament
 | --- | --- | --- | --- |
 | 24/12/2026 | 00.11 | Controle inicial criado com as 13 entregas planejadas e sem testes executados nesta etapa. | [Roadmap](10-ROADMAP.md) e [plano de testes](09-PLANO-DE-TESTES.md). Prosseguir para a revisão 00.12. |
 | 24/12/2026 | 00.12 | Revisão documental concluída. Aviso de transição para o desenvolvimento na entrega da revisão. Todas as entregas seguem planejadas. | [Resultado, ressalvas e escopo inicial](12-REVISAO-GERAL.md). Nenhuma ação operacional executada. |
+| 24/12/2026 | E01 | Início da contenção: `backend/.env` retirado do rastreamento do Git e mantido apenas local, ignorado por `backend/.gitignore`. Credenciais confirmadas como de desenvolvimento, sem ambiente em produção. Rotação, revisão do histórico e SEG-08 pendentes. | [SEG-01 e SEG-08](06-DEBITOS-TECNICOS.md). Próximo passo: corrigir o interceptor de frete (SEG-08) e executar T01. |
 
-**Próximo registro previsto** — início de E01, quando solicitado. Anotar o responsável e a referência restrita da triagem. Omitir valores, dados pessoais e conteúdo de arquivos de ambiente.
+**Próximo registro previsto** — conclusão da contenção de E01 (SEG-01 e SEG-08) e início de E02. Omitir valores, dados pessoais e conteúdo de arquivos de ambiente.
