@@ -47,6 +47,7 @@ public class SecurityProperties {
     @Setter
     public static class Cookies {
         private boolean secure = true; // Default: requer HTTPS (pode ser overridden por profile)
+        private String sameSite = "None"; // None para cross-site em HTTPS; Lax para local
     }
 }
 

@@ -89,6 +89,7 @@ app:
   security:
     cookies:
       secure: ${COOKIES_SECURE:true}
+      same-site: ${COOKIE_SAME_SITE:None}
     jwt:
       secret: ${JWT_SECRET}
       expiration: ${JWT_EXPIRATION:900}
@@ -97,7 +98,7 @@ app:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
     allowed-methods: ${CORS_ALLOWED_METHODS:GET,POST,PUT,DELETE,PATCH,OPTIONS}
-    allowed-headers: ${CORS_ALLOWED_HEADERS:Authorization,Content-Type,Accept,Origin,X-Requested-With}
-    exposed-headers: ${CORS_EXPOSED_HEADERS:Authorization}
+    allowed-headers: ${CORS_ALLOWED_HEADERS:Authorization,Content-Type,Accept,Origin,X-Requested-With,X-Correlation-Id}
+    exposed-headers: ${CORS_EXPOSED_HEADERS:Authorization,X-Correlation-Id}
     allow-credentials: ${CORS_ALLOW_CREDENTIALS:true}
     max-age: ${CORS_MAX_AGE:3600}

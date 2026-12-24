@@ -23,6 +23,8 @@ public class CookieService {
 
     public static final String ACCESS_TOKEN_COOKIE = "__Secure-at";
     public static final String REFRESH_TOKEN_COOKIE = "__Secure-rt";
+    public static final String ACCESS_TOKEN_COOKIE_INSECURE = "at";
+    public static final String REFRESH_TOKEN_COOKIE_INSECURE = "rt";
 
     private final SecurityProperties securityProperties;
 
@@ -41,7 +43,7 @@ public class CookieService {
      */
     public void setAccessTokenCookie(HttpServletResponse response, String token) {
         Cookie cookie = createSecureCookie(
-            ACCESS_TOKEN_COOKIE,
+            accessTokenCookieName(),
             token,
             (int) accessTokenExpiration,
             "/"
@@ -56,7 +58,7 @@ public class CookieService {
     public void setRefreshTokenCookie(HttpServletResponse response, String token) {
         int maxAge = refreshTokenExpirationDays * 24 * 60 * 60; // dias para segundos
         Cookie cookie = createSecureCookie(
-            REFRESH_TOKEN_COOKIE,
+            refreshTokenCookieName(),
             token,
             maxAge,
             "/api/auth"
@@ -69,7 +71,7 @@ public class CookieService {
      * Remove cookie de access token.
      */
     public void clearAccessTokenCookie(HttpServletResponse response) {
-        clearCookie(response, ACCESS_TOKEN_COOKIE, "/");
+        clearCookie(response, accessTokenCookieName(), "/");
         log.debug("Cookie de access token removido");
     }
 
@@ -77,7 +79,7 @@ public class CookieService {
      * Remove cookie de refresh token.
      */
     public void clearRefreshTokenCookie(HttpServletResponse response) {
-        clearCookie(response, REFRESH_TOKEN_COOKIE, "/api/auth");
+        clearCookie(response, refreshTokenCookieName(), "/api/auth");
         log.debug("Cookie de refresh token removido");
     }
 
@@ -107,14 +109,22 @@ public class CookieService {
      * Extrai access token do cookie.
      */
     public Optional<String> getAccessToken(HttpServletRequest request) {
-        return getCookieValue(request, ACCESS_TOKEN_COOKIE);
+        Optional<String> token = getCookieValue(request, accessTokenCookieName());
+        if (token.isEmpty() && securityProperties.getCookies().isSecure()) {
+            token = getCookieValue(request, ACCESS_TOKEN_COOKIE_INSECURE);
+        }
+        return token;
     }
 
     /**
      * Extrai refresh token do cookie.
      */
     public Optional<String> getRefreshToken(HttpServletRequest request) {
-        return getCookieValue(request, REFRESH_TOKEN_COOKIE);
+        Optional<String> token = getCookieValue(request, refreshTokenCookieName());
+        if (token.isEmpty() && securityProperties.getCookies().isSecure()) {
+            token = getCookieValue(request, REFRESH_TOKEN_COOKIE_INSECURE);
+        }
+        return token;
     }
 
     /**
@@ -130,7 +140,7 @@ public class CookieService {
         cookie.setSecure(securityProperties.getCookies().isSecure()); // Configuravel por profile
         cookie.setPath(path);
         cookie.setMaxAge(maxAge);
-        cookie.setAttribute("SameSite", "None"); // Cross-site support
+        cookie.setAttribute("SameSite", getSameSite()); // Cross-site em HTTPS, Lax em local
 
         if (!securityProperties.getCookies().isSecure()) {
             log.debug("AVISO: Cookies com Secure=false (apenas para desenvolvimento local)");
@@ -148,6 +158,24 @@ public class CookieService {
         cookie.setSecure(securityProperties.getCookies().isSecure()); // Mesma config do profile
         cookie.setPath(path);
         cookie.setMaxAge(0);
+        cookie.setAttribute("SameSite", getSameSite());
         response.addCookie(cookie);
+    }
+
+    private String accessTokenCookieName() {
+        return securityProperties.getCookies().isSecure()
+            ? ACCESS_TOKEN_COOKIE
+            : ACCESS_TOKEN_COOKIE_INSECURE;
+    }
+
+    private String refreshTokenCookieName() {
+        return securityProperties.getCookies().isSecure()
+            ? REFRESH_TOKEN_COOKIE
+            : REFRESH_TOKEN_COOKIE_INSECURE;
+    }
+
+    private String getSameSite() {
+        String sameSite = securityProperties.getCookies().getSameSite();
+        return sameSite != null && !sameSite.isBlank() ? sameSite : "None";
     }
 }

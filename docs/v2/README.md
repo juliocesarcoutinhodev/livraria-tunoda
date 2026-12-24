@@ -2,9 +2,9 @@
 
 A V2 mantém a operação da livraria e acrescenta contas de clientes, acompanhamento de compras, e-mails de conta e upload de capas. A evolução inclui as correções de segurança, integridade e contratos identificadas na V1.
 
-**Última etapa concluída em 24/12/2026** — 00.03, [Requisitos funcionais](03-REQUISITOS-FUNCIONAIS.md).
+**Última etapa concluída em 24/12/2026** — 00.05, [Requisitos não funcionais](05-REQUISITOS-NAO-FUNCIONAIS.md).
 
-**Próxima etapa** — 00.04, detalhar as regras de negócio e relacioná-las aos requisitos afetados.
+**Próxima etapa** — 00.06, catalogar os débitos técnicos da V1 com evidências, impacto e prioridade.
 
 A etapa 00 organiza o planejamento. O progresso abaixo mede a documentação produzida. O código da V2, as migrations e a infraestrutura continuam pendentes.
 
@@ -15,9 +15,9 @@ A etapa 00 organiza o planejamento. O progresso abaixo mede a documentação pro
 | 00.01 | [Diagnóstico da V1](01-DIAGNOSTICO-V1.md) | Como a loja opera e quais fluxos compartilham dependências? | Concluída por inspeção estática |
 | 00.02 | [Escopo da V2](02-ESCOPO-V2.md) | O que muda, o que permanece e o que fica de fora? | Concluída |
 | 00.03 | [Requisitos funcionais](03-REQUISITOS-FUNCIONAIS.md) | O que cada ator poderá fazer e como verificar a entrega? | Concluída |
-| 00.04 | `04-REGRAS-DE-NEGOCIO.md` | Quais condições, permissões e transições controlam cada ação? | Próxima |
-| 00.05 | `05-REQUISITOS-NAO-FUNCIONAIS.md` | Quais critérios de segurança, desempenho e operação serão verificáveis? | Pendente |
-| 00.06 | `06-DEBITOS-TECNICOS.md` | Quais problemas têm evidência, impacto, prioridade e risco de regressão? | Pendente |
+| 00.04 | [Regras de negócio](04-REGRAS-DE-NEGOCIO.md) | Quais condições, permissões e transições controlam cada ação? | Documentada, com decisões em aberto |
+| 00.05 | [Requisitos não funcionais](05-REQUISITOS-NAO-FUNCIONAIS.md) | Quais critérios de segurança, desempenho e operação serão verificáveis? | Documentada, com metas em aberto |
+| 00.06 | `06-DEBITOS-TECNICOS.md` | Quais problemas têm evidência, impacto, prioridade e risco de regressão? | Próxima |
 | 00.07 | `07-PLANO-DE-MELHORIAS.md` | Como corrigir os problemas respeitando as dependências? | Pendente |
 | 00.08 | `08-DECISOES-ARQUITETURAIS.md` | Quais alternativas foram avaliadas e por que cada decisão foi tomada? | Pendente |
 | 00.09 | `09-PLANO-DE-TESTES.md` | Quais cenários preservam a V1 e comprovam as mudanças da V2? | Pendente |

@@ -43,6 +43,11 @@ public class CorsFilter extends OncePerRequestFilter {
         String origin = request.getHeader("Origin");
         String method = request.getMethod();
 
+        // Cache deve variar por Origin (evita resposta sem CORS servida para outra origem)
+        if (origin != null) {
+            response.setHeader("Vary", "Origin");
+        }
+
         // Verifica se a origem esta permitida
         if (origin != null && isOriginAllowed(origin)) {
             // Headers CORS obrigatorios
@@ -86,10 +91,25 @@ public class CorsFilter extends OncePerRequestFilter {
 
     /**
      * Verifica se a origem esta na lista de origens permitidas.
+     * Normaliza espacos e barra final para evitar divergencia entre a origem
+     * configurada e o header Origin enviado pelo navegador.
      */
     private boolean isOriginAllowed(String origin) {
+        String normalizedOrigin = normalizeOrigin(origin);
         return corsProperties.getAllowedOrigins().stream()
+            .map(this::normalizeOrigin)
             .anyMatch(allowedOrigin ->
-                allowedOrigin.equals("*") || allowedOrigin.equals(origin));
+                allowedOrigin.equals("*") || allowedOrigin.equals(normalizedOrigin));
+    }
+
+    private String normalizeOrigin(String origin) {
+        if (origin == null) {
+            return null;
+        }
+        String normalized = origin.trim();
+        while (normalized.endsWith("/")) {
+            normalized = normalized.substring(0, normalized.length() - 1);
+        }
+        return normalized;
     }
 }
