@@ -1,9 +1,7 @@
 <!-- Created with Jaspersoft Studio version 7.1.1.final using JasperReports Library version 7.1.1-e809d955  -->
 <jasperReport name="itens_pedido" language="java" dpi="72" pageWidth="555" pageHeight="842" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="52b94f30-e16f-4a0c-8bd0-5018debaeb71">
 	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="livraria"/>
-	<parameter name="ORDER_ID_PARAM" class="java.lang.String">
-		<defaultValueExpression><![CDATA["59b884eb-ca63-46ba-a0fe-97dd7f9620c2"]]></defaultValueExpression>
-	</parameter>
+	<parameter name="ORDER_ID_PARAM" class="java.lang.String"/>
 	<query language="SQL"><![CDATA[SELECT book_title, quantity, unit_price, subtotal FROM vw_order_items_report WHERE order_id = $P{ORDER_ID_PARAM}]]></query>
 	<field name="book_title" class="java.lang.String"/>
 	<field name="quantity" class="java.lang.Integer"/>

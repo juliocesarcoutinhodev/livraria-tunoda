@@ -145,6 +145,22 @@ class PaymentTest {
     }
 
     @Test
+    @DisplayName("Deve aprovar pagamento recusado quando houver aprovação tardia")
+    void shouldApproveRejectedPaymentAndClearRejectionReason() {
+        var orderId = OrderId.generate();
+        var amount = Money.brl(BigDecimal.valueOf(100.00));
+        var payment = Payment.create(orderId, amount, PaymentMethod.CREDIT_CARD, PaymentGateway.MERCADO_PAGO);
+        payment.markAsPending();
+        payment.reject("cc_rejected_other_reason");
+
+        payment.approve();
+
+        assertEquals(PaymentStatus.APPROVED, payment.getStatus());
+        assertTrue(payment.isApproved());
+        assertNull(payment.getRejectionReason());
+    }
+
+    @Test
     @DisplayName("Não deve aprovar pagamento já aprovado")
     void shouldNotApproveAlreadyApprovedPayment() {
         var orderId = OrderId.generate();

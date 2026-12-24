@@ -403,6 +403,37 @@ class OrderTest {
     }
 
     @Test
+    @DisplayName("Deve atualizar referência de pagamento enquanto pedido estiver pendente")
+    void shouldUpdatePaymentReferenceWhenOrderIsPending() {
+        var cart = Cart.create();
+        var bookId = BookId.generate();
+        var item = CartItem.create(bookId, "Clean Code", 1, Money.brl(BigDecimal.valueOf(49.90)));
+        cart.addItem(item);
+
+        var order = Order.createFromCart(cart, "Cliente", "cliente@email.com", "11999999999", "Rua A", "123", null, "Centro", "Sao Paulo", "SP", "01000-000");
+        order.associatePaymentReference("MP-123456789");
+        order.updatePaymentReference("MP-987654321");
+
+        assertEquals("MP-987654321", order.getPaymentReference());
+    }
+
+    @Test
+    @DisplayName("Não deve atualizar referência de pagamento de pedido já confirmado")
+    void shouldNotUpdatePaymentReferenceWhenOrderIsNotPending() {
+        var cart = Cart.create();
+        var bookId = BookId.generate();
+        var item = CartItem.create(bookId, "Clean Code", 1, Money.brl(BigDecimal.valueOf(49.90)));
+        cart.addItem(item);
+
+        var order = Order.createFromCart(cart, "Cliente", "cliente@email.com", "11999999999", "Rua A", "123", null, "Centro", "Sao Paulo", "SP", "01000-000");
+        order.associatePaymentReference("MP-123456789");
+        order.confirm();
+
+        assertThrows(BusinessException.class, () -> order.updatePaymentReference("MP-987654321"));
+        assertEquals("MP-123456789", order.getPaymentReference());
+    }
+
+    @Test
     @DisplayName("Deve confirmar pedido que possui referência de pagamento")
     void shouldConfirmOrderWithPaymentReference() {
         var cart = Cart.create();

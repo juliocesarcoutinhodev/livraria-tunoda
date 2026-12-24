@@ -65,8 +65,17 @@ public class ProcessMercadoPagoWebhookUseCase {
         // Atualiza status do payment baseado no status retornado pelo Mercado Pago
         // E sincroniza status do Order conforme regras de negócio
         if (paymentDetails.isApproved()) {
+            if (!order.isPending()) {
+                log.warn("Pagamento {} aprovado para pedido {} já em status {}. Registrando aprovação sem confirmar pedido ou deduzir estoque novamente",
+                    payment.getId().getValue(), order.getId().getValue(), order.getStatus());
+                payment.approve();
+                paymentRepository.save(payment);
+                return;
+            }
+
             log.info("Aprovando payment: {}", payment.getId().getValue());
             payment.approve();
+            order.updatePaymentReference(payment.getId().getValue());
 
             // Deduz estoque dos livros ANTES de confirmar o pedido
             // Se falhar, o pedido continua PENDING e pode ser expirado

@@ -134,10 +134,12 @@ public class Payment {
         if (status == PaymentStatus.EXPIRED) {
             throw new BusinessException("Pagamento expirado não pode ser aprovado");
         }
-        if (status != PaymentStatus.PENDING && status != PaymentStatus.CREATED) {
-            throw new BusinessException("Apenas pagamentos pendentes ou criados podem ser aprovados");
+        if (status != PaymentStatus.PENDING && status != PaymentStatus.CREATED
+            && status != PaymentStatus.REJECTED) {
+            throw new BusinessException("Apenas pagamentos pendentes, criados ou recusados podem ser aprovados");
         }
         this.status = PaymentStatus.APPROVED;
+        this.rejectionReason = null;
         this.updatedAt = LocalDateTime.now();
     }
 

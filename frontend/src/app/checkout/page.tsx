@@ -412,6 +412,14 @@ export default function CheckoutPage() {
     }
   };
 
+  const handleRetryPayment = () => {
+    setPayment(null);
+    setPaymentUrl("");
+    setPaymentPreferenceId(null);
+    setPaymentError("");
+    toast("Escolha a forma de pagamento e gere um novo pagamento.");
+  };
+
   const handleNext = async () => {
     if (!validateStep(step)) {
       return;
@@ -435,23 +443,36 @@ export default function CheckoutPage() {
     }
     if (
       payment.status === "APPROVED" ||
-      payment.status === "REJECTED" ||
       payment.status === "CANCELLED" ||
       payment.status === "EXPIRED"
     ) {
       return;
     }
 
-    const interval = window.setInterval(async () => {
+    let isActive = true;
+
+    const refreshPayment = async () => {
       try {
         const updated = await paymentService.getById(payment.paymentId);
-        setPayment(updated);
+        if (isActive) {
+          setPayment(updated);
+        }
       } catch {
         // Mantem o ultimo status quando a consulta falhar.
       }
-    }, 15000);
+    };
 
-    return () => window.clearInterval(interval);
+    const interval = window.setInterval(refreshPayment, 15000);
+    const handleFocus = () => {
+      void refreshPayment();
+    };
+    window.addEventListener("focus", handleFocus);
+
+    return () => {
+      isActive = false;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", handleFocus);
+    };
   }, [payment?.paymentId, payment?.status]);
 
   useEffect(() => {
@@ -570,9 +591,9 @@ export default function CheckoutPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
             <div className="lg:col-span-2 space-y-8">
-              {!validation?.valid && step >= 3 && (
+              {validation && !validation.valid && step >= 3 && !order?.orderId && (
                 <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700 font-inter">
-                  {validation?.message ||
+                  {validation.message ||
                     "Revise os itens com estoque indisponivel."}
                 </div>
               )}
@@ -1082,14 +1103,17 @@ export default function CheckoutPage() {
                         {paymentStatusLabel(payment?.status)}
                       </span>
                     </div>
-                    {payment?.rejectionReason && (
-                      <p className="text-xs text-red-600 font-inter">
-                        {payment.rejectionReason}
-                      </p>
-                    )}
+                    {payment?.status === "REJECTED" &&
+                      payment?.rejectionReason && (
+                        <p className="text-xs text-red-600 font-inter">
+                          {payment.rejectionReason}
+                        </p>
+                      )}
                   </div>
 
-                  {paymentUrl ? (
+                  {paymentUrl &&
+                  payment?.status !== "REJECTED" &&
+                  payment?.status !== "CANCELLED" ? (
                     <div className="space-y-4">
                       {paymentPreferenceId && mercadoPagoPublicKey ? (
                         <Wallet
@@ -1099,8 +1123,8 @@ export default function CheckoutPage() {
                       ) : (
                         <div className="rounded-2xl border border-[#2F5D8C]/10 bg-white p-5 text-sm font-inter text-[#2E2E2E]">
                           <p>
-                            Clique em "Ir para pagamento" para concluir pagamento
-                            por QR Code do PIX ou Cartão.
+                            Clique em &quot;Ir para pagamento&quot; para concluir
+                            pagamento por QR Code do PIX ou Cartão.
                           </p>
                           <button
                             type="button"
@@ -1139,6 +1163,21 @@ export default function CheckoutPage() {
                             Acompanhar pedido (após pagamento)
                           </button>
                         ))}
+                    </div>
+                  ) : payment?.status === "REJECTED" ||
+                    payment?.status === "CANCELLED" ? (
+                    <div className="space-y-3">
+                      <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm font-inter text-red-700">
+                        O pagamento não foi aprovado. Escolha uma forma de
+                        pagamento e tente novamente neste mesmo pedido.
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleRetryPayment}
+                        className="w-full bg-[#2F5D8C] hover:bg-[#274A6F] font-inter font-semibold py-3 px-6 rounded-xl text-white transition-all"
+                      >
+                        Tentar novamente
+                      </button>
                     </div>
                   ) : (
                     <button

@@ -146,23 +146,36 @@ export default function OrderConfirmationPage() {
     }
     if (
       payment?.status === "APPROVED" ||
-      payment?.status === "REJECTED" ||
       payment?.status === "CANCELLED" ||
       payment?.status === "EXPIRED"
     ) {
       return;
     }
 
-    const interval = window.setInterval(async () => {
+    let isActive = true;
+
+    const refreshPayment = async () => {
       try {
         const data = await paymentService.getById(paymentReference);
-        setPayment(data);
+        if (isActive) {
+          setPayment(data);
+        }
       } catch {
         // Mantem status atual quando falhar.
       }
-    }, 15000);
+    };
 
-    return () => window.clearInterval(interval);
+    const interval = window.setInterval(refreshPayment, 15000);
+    const handleFocus = () => {
+      void refreshPayment();
+    };
+    window.addEventListener("focus", handleFocus);
+
+    return () => {
+      isActive = false;
+      window.clearInterval(interval);
+      window.removeEventListener("focus", handleFocus);
+    };
   }, [paymentReference, payment?.status]);
 
   return (
@@ -245,11 +258,12 @@ export default function OrderConfirmationPage() {
                       {paymentStatusLabel(payment?.status)}
                     </span>
                   </div>
-                  {payment?.rejectionReason && (
-                    <p className="text-xs text-red-600 font-inter">
-                      {payment.rejectionReason}
-                    </p>
-                  )}
+                  {payment?.status === "REJECTED" &&
+                    payment?.rejectionReason && (
+                      <p className="text-xs text-red-600 font-inter">
+                        {payment.rejectionReason}
+                      </p>
+                    )}
                   <div className="flex items-center justify-between text-sm font-inter text-[#2E2E2E]">
                     <span>Total</span>
                     <span className="font-semibold">

@@ -54,8 +54,13 @@ public class CreatePaymentUseCase {
         // Persiste pagamento
         var savedPayment = paymentRepository.save(payment);
 
-        // Associa o ID do pagamento ao pedido (paymentReference)
-        order.associatePaymentReference(savedPayment.getId().getValue());
+        // Associa o ID do pagamento ao pedido (paymentReference), permitindo novas tentativas
+        var paymentReference = order.getPaymentReference();
+        if (paymentReference == null || paymentReference.isBlank()) {
+            order.associatePaymentReference(savedPayment.getId().getValue());
+        } else {
+            order.updatePaymentReference(savedPayment.getId().getValue());
+        }
         orderRepository.save(order);
 
         log.info("Pagamento criado com sucesso. PaymentId: {}", savedPayment.getId().getValue());

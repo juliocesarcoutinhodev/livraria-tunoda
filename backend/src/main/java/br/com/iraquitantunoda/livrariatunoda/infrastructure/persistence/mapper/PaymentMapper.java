@@ -43,7 +43,6 @@ public interface PaymentMapper {
         );
     }
 
-    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "orderId", ignore = true)
     @Mapping(target = "amount", source = "amount.amount")

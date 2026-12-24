@@ -139,6 +139,79 @@ class ProcessMercadoPagoWebhookUseCaseTest {
     }
 
     @Test
+    @DisplayName("Deve aprovar pagamento recusado quando MP aprovar depois e confirmar pedido")
+    void shouldApproveRejectedPaymentAndConfirmOrderWhenApprovedLater() {
+        // Arrange
+        payment.reject("cc_rejected_other_reason");
+
+        var paymentDetails = new MercadoPagoPaymentDetails(
+            Long.parseLong(mercadoPagoPaymentId),
+            "approved",
+            "accredited",
+            externalReference,
+            BigDecimal.valueOf(49.90),
+            "BRL",
+            "credit_card",
+            "2026-01-13T15:00:00.000-03:00",
+            "2026-01-13T15:00:00.000-03:00",
+            "2026-01-13T15:00:00.000-03:00"
+        );
+
+        when(mercadoPagoClient.getPaymentDetails(mercadoPagoPaymentId)).thenReturn(paymentDetails);
+        when(paymentRepository.findByExternalReference(externalReference)).thenReturn(Optional.of(payment));
+        when(orderRepository.findById(order.getId())).thenReturn(Optional.of(order));
+        doNothing().when(deductStockFromOrderUseCase).execute(any(Order.class));
+
+        // Act
+        useCase.execute(mercadoPagoPaymentId);
+
+        // Assert
+        assertTrue(payment.isApproved());
+        assertNull(payment.getRejectionReason());
+        assertTrue(order.isConfirmed());
+        verify(deductStockFromOrderUseCase).execute(order);
+        verify(sendOrderApprovedEmailUseCase).execute(order);
+        verify(paymentRepository).save(payment);
+        verify(orderRepository).save(order);
+    }
+
+    @Test
+    @DisplayName("Não deve deduzir estoque novamente quando pedido já foi confirmado por outro pagamento")
+    void shouldNotDeductStockAgainWhenOrderAlreadyConfirmed() {
+        // Arrange
+        payment.reject("cc_rejected_other_reason");
+        order.confirm();
+
+        var paymentDetails = new MercadoPagoPaymentDetails(
+            Long.parseLong(mercadoPagoPaymentId),
+            "approved",
+            "accredited",
+            externalReference,
+            BigDecimal.valueOf(49.90),
+            "BRL",
+            "credit_card",
+            "2026-01-13T15:00:00.000-03:00",
+            "2026-01-13T15:00:00.000-03:00",
+            "2026-01-13T15:00:00.000-03:00"
+        );
+
+        when(mercadoPagoClient.getPaymentDetails(mercadoPagoPaymentId)).thenReturn(paymentDetails);
+        when(paymentRepository.findByExternalReference(externalReference)).thenReturn(Optional.of(payment));
+        when(orderRepository.findById(order.getId())).thenReturn(Optional.of(order));
+
+        // Act
+        useCase.execute(mercadoPagoPaymentId);
+
+        // Assert
+        assertTrue(payment.isApproved());
+        assertTrue(order.isConfirmed());
+        verify(deductStockFromOrderUseCase, never()).execute(any(Order.class));
+        verify(sendOrderApprovedEmailUseCase, never()).execute(any(Order.class));
+        verify(paymentRepository).save(payment);
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+
+    @Test
     @DisplayName("Deve cancelar payment e manter order pendente quando pagamento é cancelado no MP")
     void shouldCancelPaymentAndKeepOrderPendingWhenPaymentCancelled() {
         // Arrange

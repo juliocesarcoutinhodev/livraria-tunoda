@@ -242,6 +242,16 @@ public class Order {
         this.paymentReference = reference;
     }
 
+    public void updatePaymentReference(String reference) {
+        if (reference == null || reference.isBlank()) {
+            throw new BusinessException("Referência de pagamento não pode ser nula ou vazia");
+        }
+        if (this.status != OrderStatus.PENDING) {
+            throw new BusinessException("Referência de pagamento só pode ser alterada enquanto o pedido estiver pendente");
+        }
+        this.paymentReference = reference;
+    }
+
     public void confirm() {
         if (status == OrderStatus.CANCELLED) {
             throw new BusinessException("Pedido cancelado não pode ser confirmado");

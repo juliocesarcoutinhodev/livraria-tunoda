@@ -1,12 +1,8 @@
 <!-- Created with Jaspersoft Studio version 7.1.1.final using JasperReports Library version 7.1.1-e809d955  -->
 <jasperReport name="PedidoVendaView" language="java" dpi="72" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="a6c659e0-9121-4c88-b095-6d0ac2ed12ff">
 	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="livraria"/>
-	<parameter name="ORDER_ID" class="java.lang.String">
-		<defaultValueExpression><![CDATA["59b884eb-ca63-46ba-a0fe-97dd7f9620c2"]]></defaultValueExpression>
-	</parameter>
-	<parameter name="SUBREPORT" class="java.lang.String">
-		<defaultValueExpression><![CDATA["/home/julio/Projects/livraria-tunoda/backend/src/main/resources/reports/sub/itens_pedido.jasper"]]></defaultValueExpression>
-	</parameter>
+	<parameter name="ORDER_ID" class="java.lang.String"/>
+	<parameter name="SUBREPORT" class="net.sf.jasperreports.engine.JasperReport"/>
 	<query language="SQL"><![CDATA[SELECT * FROM vw_order_report WHERE order_id = $P{ORDER_ID}]]></query>
 	<field name="order_id" class="java.lang.String"/>
 	<field name="customer_name" class="java.lang.String"/>

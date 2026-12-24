@@ -17,6 +17,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -68,6 +69,29 @@ class CreatePaymentUseCaseTest {
         verify(orderRepository).findById(orderId);
         verify(paymentRepository).save(any(Payment.class));
         verify(paymentDTOMapper).toResponse(any(Payment.class));
+    }
+
+    @Test
+    @DisplayName("Deve criar novo pagamento atualizando referência quando pagamento anterior foi recusado")
+    void shouldCreateNewPaymentAndUpdateOrderReferenceWhenPreviousPaymentRejected() {
+        var request = new CreatePaymentRequest(PaymentMethod.PIX);
+        var previousPayment = Payment.create(order, PaymentMethod.CREDIT_CARD, PaymentGateway.MERCADO_PAGO);
+        previousPayment.markAsPending();
+        previousPayment.reject("cc_rejected_other_reason");
+        order.associatePaymentReference(previousPayment.getId().getValue());
+
+        var newPayment = Payment.create(order, PaymentMethod.PIX, PaymentGateway.MERCADO_PAGO);
+
+        when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
+        when(paymentRepository.findByOrderId(order.getId())).thenReturn(List.of(previousPayment));
+        when(paymentRepository.save(any(Payment.class))).thenReturn(newPayment);
+        when(paymentDTOMapper.toResponse(any(Payment.class))).thenReturn(null);
+
+        createPaymentUseCase.execute(orderId.getValue(), request);
+
+        assertEquals(newPayment.getId().getValue(), order.getPaymentReference());
+        verify(paymentRepository).save(any(Payment.class));
+        verify(orderRepository).save(order);
     }
 
     @Test
