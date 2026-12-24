@@ -2,9 +2,9 @@
 
 A V2 mantém a operação da livraria e acrescenta contas de clientes, acompanhamento de compras, e-mails de conta e upload de capas. A evolução inclui as correções de segurança, integridade e contratos identificadas na V1.
 
-**Última etapa concluída em 24/12/2026** — 00.02, [Escopo da V2](02-ESCOPO-V2.md).
+**Última etapa concluída em 24/12/2026** — 00.03, [Requisitos funcionais](03-REQUISITOS-FUNCIONAIS.md).
 
-**Próxima etapa** — 00.03, detalhar os requisitos funcionais por ator e seus critérios de aceitação.
+**Próxima etapa** — 00.04, detalhar as regras de negócio e relacioná-las aos requisitos afetados.
 
 A etapa 00 organiza o planejamento. O progresso abaixo mede a documentação produzida. O código da V2, as migrations e a infraestrutura continuam pendentes.
 
@@ -14,8 +14,8 @@ A etapa 00 organiza o planejamento. O progresso abaixo mede a documentação pro
 | --- | --- | --- | --- |
 | 00.01 | [Diagnóstico da V1](01-DIAGNOSTICO-V1.md) | Como a loja opera e quais fluxos compartilham dependências? | Concluída por inspeção estática |
 | 00.02 | [Escopo da V2](02-ESCOPO-V2.md) | O que muda, o que permanece e o que fica de fora? | Concluída |
-| 00.03 | `03-REQUISITOS-FUNCIONAIS.md` | O que cada ator poderá fazer e como verificar a entrega? | Próxima |
-| 00.04 | `04-REGRAS-DE-NEGOCIO.md` | Quais condições, permissões e transições controlam cada ação? | Pendente |
+| 00.03 | [Requisitos funcionais](03-REQUISITOS-FUNCIONAIS.md) | O que cada ator poderá fazer e como verificar a entrega? | Concluída |
+| 00.04 | `04-REGRAS-DE-NEGOCIO.md` | Quais condições, permissões e transições controlam cada ação? | Próxima |
 | 00.05 | `05-REQUISITOS-NAO-FUNCIONAIS.md` | Quais critérios de segurança, desempenho e operação serão verificáveis? | Pendente |
 | 00.06 | `06-DEBITOS-TECNICOS.md` | Quais problemas têm evidência, impacto, prioridade e risco de regressão? | Pendente |
 | 00.07 | `07-PLANO-DE-MELHORIAS.md` | Como corrigir os problemas respeitando as dependências? | Pendente |
