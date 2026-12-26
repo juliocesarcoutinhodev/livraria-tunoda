@@ -2,13 +2,11 @@
 
 A V2 mantém a operação da livraria e acrescenta contas de clientes, acompanhamento de compras, e-mails de conta e upload de capas. A evolução inclui as correções de segurança, integridade e contratos identificadas na V1.
 
-**Última etapa concluída em 24/12/2026** — 00.12, [revisão geral](12-REVISAO-GERAL.md). O planejamento está concluído com decisões pendentes por entrega.
+**E01 executada no ambiente de desenvolvimento em 26/12/2026.** O responsável confirmou a substituição e a revogação das credenciais de desenvolvimento nos provedores. O acesso administrativo original foi mantido por decisão expressa. A distribuição dos artefatos continua suspensa enquanto a credencial inicial permanecer utilizável.
 
-**Etapa em andamento** — [E01 · Contenção de dados sensíveis](10-ROADMAP.md#L60), iniciada em 24/12/2026. `backend/.env` foi retirado do rastreamento do Git, o `SEG-08` foi corrigido e T01 avançou com testes de marcadores sintéticos em logs, respostas de erro e health, além de revisão de métricas e rastros (`./mvnw verify` com 241 testes aprovados). A rotação das credenciais de desenvolvimento, a revisão do histórico, a decisão sobre a credencial administrativa padrão e a validação ponta a ponta de T01 seguem pendentes.
+**Validação parcial** — a [evidência de T01](11-CONTROLE-DE-PROGRESSO.md#t01-em-desenvolvimento) registra 248 testes aprovados no backend, builds locais e verificação das saídas dos Dockerfiles. A validação integrada usou provedores simulados. A conferência operacional dos consumidores permanece separada.
 
-A etapa 00 organiza o planejamento. O progresso abaixo mede a documentação produzida. O código da V2, as migrations e a infraestrutura continuam pendentes, exceto o recorte inicial de E01.
-
-**Transição para o desenvolvimento** — consulte o [escopo inicial e os impactos de E01](12-REVISAO-GERAL.md#passagem-para-e01) e o [controle das 13 entregas](11-CONTROLE-DE-PROGRESSO.md#entregas). O aviso acompanha a conclusão de 00.12.
+**Próxima etapa** — [E02 · Referência verificável da V1](10-ROADMAP.md#L71). O [controle de progresso](11-CONTROLE-DE-PROGRESSO.md#entregas) registra a execução das entregas. O índice abaixo resume o planejamento concluído em 00.12.
 
 ## Índice de trabalho
 

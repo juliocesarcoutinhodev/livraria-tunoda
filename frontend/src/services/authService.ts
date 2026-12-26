@@ -120,9 +120,8 @@ const logout = async (): Promise<void> => {
   try {
     // Tenta revogar o refresh token no backend (via cookie)
     await apiClient.post("/auth/revoke");
-  } catch (error) {
-    // Se falhar (ex: backend offline, token já expirado), continua
-    console.warn("Erro ao revogar token no backend:", error);
+  } catch {
+    console.warn("Não foi possível revogar a sessão no servidor.");
   } finally {
     // Limpa Zustand store
     useAuthStore.getState().logout();

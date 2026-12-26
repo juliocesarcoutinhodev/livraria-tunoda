@@ -72,8 +72,8 @@ const api = axios.create({
 });
 
 await api.post('/api/auth/login', {
-  email: 'admin@livraria.com',
-  password: 'sua-senha'
+  email: 'admin@example.invalid',
+  password: '<senha-local>'
 });
 ```
 

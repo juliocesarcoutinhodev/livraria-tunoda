@@ -27,7 +27,7 @@ public class CreatePaymentUseCase {
 
     @Transactional
     public PaymentResponse execute(String orderId, CreatePaymentRequest request) {
-        log.info("Criando pagamento para pedido: {}", orderId);
+        log.info("Criando pagamento para pedido");
 
         // Valida que pedido existe
         var order = orderRepository.findById(OrderId.of(orderId))

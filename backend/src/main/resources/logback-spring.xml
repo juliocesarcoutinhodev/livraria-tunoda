@@ -29,14 +29,16 @@
         </encoder>
     </appender>
 
-    <!-- Profile: local e dev - Logs legíveis com stacktrace completo -->
-    <springProfile name="local,dev">
+    <!-- O perfil test também pode inicializar o Logback antes dos testes com perfil local. -->
+    <springProfile name="local | dev | test">
         <root level="INFO">
             <appender-ref ref="CONSOLE"/>
         </root>
+    </springProfile>
 
+    <springProfile name="local | dev">
         <logger name="br.com.iraquitantunoda.livrariatunoda" level="DEBUG"/>
-        <logger name="org.springframework.web" level="DEBUG"/>
+        <logger name="org.springframework.web" level="INFO"/>
         <logger name="org.hibernate.SQL" level="DEBUG"/>
         <logger name="br.com.iraquitantunoda.livrariatunoda.infrastructure.gateway.melhorenvio" level="DEBUG"/>
         <logger name="br.com.iraquitantunoda.livrariatunoda.infrastructure.gateway.mercadopago" level="DEBUG"/>

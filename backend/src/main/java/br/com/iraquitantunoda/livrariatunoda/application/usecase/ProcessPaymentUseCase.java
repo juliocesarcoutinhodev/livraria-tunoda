@@ -29,7 +29,7 @@ public class ProcessPaymentUseCase {
 
     @Transactional
     public ProcessPaymentResponse execute(String paymentId) {
-        log.info("Processando pagamento: {}", paymentId);
+        log.info("Processando pagamento");
 
         // Busca pagamento
         var payment = paymentRepository.findById(PaymentId.of(paymentId))
@@ -60,8 +60,7 @@ public class ProcessPaymentUseCase {
         // Persiste
         var savedPayment = paymentRepository.save(payment);
 
-        log.info("Pagamento processado com sucesso. GatewayPreferenceId: {}",
-            preference.id());
+        log.info("Pagamento processado com sucesso");
 
         return new ProcessPaymentResponse(
             paymentDTOMapper.toResponse(savedPayment),

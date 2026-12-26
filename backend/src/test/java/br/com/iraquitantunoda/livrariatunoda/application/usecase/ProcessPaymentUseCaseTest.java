@@ -115,8 +115,8 @@ class ProcessPaymentUseCaseTest {
 
             assertEquals(PAYMENT_URL_MARKER, response.paymentUrl());
             assertEquals(PaymentStatus.PENDING, payment.getStatus());
-            assertTrue(logs.contains("GatewayPreferenceId: pref-123"));
-            logs.assertNoSensitiveMarkers(PAYMENT_URL_MARKER);
+            assertTrue(logs.contains("Pagamento processado com sucesso"));
+            logs.assertNoSensitiveMarkers(PAYMENT_URL_MARKER, "pref-123");
         }
     }
 }

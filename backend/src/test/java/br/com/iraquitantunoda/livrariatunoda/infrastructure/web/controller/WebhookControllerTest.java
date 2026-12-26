@@ -37,7 +37,7 @@ class WebhookControllerTest {
             var response = controller.handleMercadoPagoWebhook(event, null, null);
 
             assertEquals(HttpStatus.OK, response.getStatusCode());
-            verify(processMercadoPagoWebhookUseCase).execute("123456789");
+            verify(processMercadoPagoWebhookUseCase).execute(PAYLOAD_MARKER);
             assertTrue(logs.contains("Webhook processado com sucesso"));
             logs.assertNoSensitiveMarkers(PAYLOAD_MARKER);
         }
@@ -73,7 +73,7 @@ class WebhookControllerTest {
         var controller = new WebhookController(processMercadoPagoWebhookUseCase);
         var event = paymentEvent(PAYLOAD_MARKER);
         doThrow(new ResourceNotFoundException(ERROR_MARKER))
-            .when(processMercadoPagoWebhookUseCase).execute("123456789");
+            .when(processMercadoPagoWebhookUseCase).execute(PAYLOAD_MARKER);
 
         try (var logs = new LogCapture(WebhookController.class, Level.TRACE)) {
             var response = controller.handleMercadoPagoWebhook(event, null, null);
@@ -93,7 +93,7 @@ class WebhookControllerTest {
             1L,
             payloadMarker,
             payloadMarker,
-            new MercadoPagoWebhookEvent.Data("123456789")
+            new MercadoPagoWebhookEvent.Data(payloadMarker)
         );
     }
 }

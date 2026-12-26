@@ -146,7 +146,7 @@ curl -X POST "http://localhost:8080/api/admin/books/{id}/stock" \
 ```bash
 # 1. Login
 POST /api/auth/login
-Body: { "email": "admin@livraria.com", "password": "admin123" }
+Body: { "email": "admin@example.invalid", "password": "<senha-local>" }
 
 # 2. Buscar livros com Java no título, ordenados por preço
 GET /api/public/books?title=java&sortBy=price&sortDirection=asc

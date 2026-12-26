@@ -188,8 +188,8 @@ docs/api/postman/Livraria-Tunoda-API-STAGING.postman_collection.json
 ```http
 POST /api/auth/login
 Body: {
-  "email": "admin@livraria.com",
-  "password": "admin123"
+  "email": "admin@example.invalid",
+  "password": "<senha-local>"
 }
 ```
 

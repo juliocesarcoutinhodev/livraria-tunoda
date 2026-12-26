@@ -2,14 +2,14 @@
 
 [Índice](README.md) · [Roadmap](10-ROADMAP.md) · [Plano de testes](09-PLANO-DE-TESTES.md) · Etapa 00.11 · Registro inicial em 24/12/2026
 
-**Fase atual — desenvolvimento iniciado em 24/12/2026.** A [revisão geral](12-REVISAO-GERAL.md) encerrou a etapa 00. A entrega E01 está em andamento; as demais seguem planejadas. O quadro acompanha as entregas.
+**Fase atual — desenvolvimento.** A [revisão geral](12-REVISAO-GERAL.md) encerrou a etapa 00. O recorte autorizado de E01 foi executado em desenvolvimento. As demais entregas seguem planejadas.
 
 | Indicador | Posição atual |
 | --- | --- |
-| Entregas | 13 planejadas de 13. E01 em execução; nenhuma implementada, validada ou publicada. |
+| Entregas | E01 executada em desenvolvimento com validação parcial. Outras 12 entregas planejadas. Nenhuma publicação da V2. |
 | Decisões | 32 decisões de escopo aprovadas. 11 questões de negócio e 9 parâmetros em aberto. 15 propostas arquiteturais em avaliação. |
-| Verificação | 6 comparações com a V1, 66 critérios funcionais e 35 cenários técnicos previstos. T01 em execução parcial: suíte backend 241/241 aprovada em 26/12/2026, sem marcadores sintéticos na saída do build. |
-| Referência | Código em `46e1ae4`. A revisão `be161d6` concluiu o planejamento documental. A referência efetiva deve ser conferida antes de cada entrega. |
+| Verificação | T01 executado localmente com simulações. As demais verificações da V2 seguem planejadas. |
+| Referência | Planejamento em `be161d6`. Verificação de 26/12/2026 sobre `39d5a85` com as alterações locais de E01. |
 
 **Passagem ao desenvolvimento** — o aviso acompanha a entrega de 00.12. O [escopo inicial de E01](12-REVISAO-GERAL.md#passagem-para-e01) identifica componentes, impactos e verificações. E01 foi iniciada em 24/12/2026.
 
@@ -21,7 +21,7 @@ O link de cada entrega abre seu escopo, frentes, testes e critério de saída no
 
 | Entrega | Depende de | Execução | Validação | Próxima verificação ou parte pendente | Evidência |
 | --- | --- | --- | --- | --- | --- |
-| [E01](10-ROADMAP.md#L60) · Contenção de dados sensíveis | — | Em andamento | Parcial | Concluir SEG-01 (rotação das credenciais de desenvolvimento e decisão sobre histórico, admin padrão e coleções Postman) e confirmar T01 em execução ponta a ponta com DEBUG. Manter a distribuição suspensa até a contenção. | `backend/.env` fora do rastreamento; T01 com marcadores sintéticos em logs, respostas e health; métricas e rastros revisados; `./mvnw verify` 241/241 sem marcadores no build. |
+| [E01](10-ROADMAP.md#L60) · Contenção de dados sensíveis | — | Executada | Parcial | Preservar o acesso atual apenas em desenvolvimento. Manter a distribuição suspensa. Antes de publicar, resolver a conta inicial e confirmar consumidores e configuração do destino. | [T01 em desenvolvimento](#t01-em-desenvolvimento) |
 | [E02](10-ROADMAP.md#L71) · Referência verificável da V1 | — | Planejada | Não iniciada | Reproduzir o fluxo afetado da V1. Retomar migrações e navegadores a cada mudança aplicável. | — |
 | [E03](10-ROADMAP.md#L82) · Sessão e proteção dos caminhos existentes | E02 | Planejada | Não iniciada | Separar atendimento e consulta pública. Repetir a matriz com clientes em E04 e pedidos próprios em E09. | — |
 | [E04](10-ROADMAP.md#L93) · Cadastro, acesso e mensagens no Mailpit | E03 | Planejada | Não iniciada | Verificar cadastro, bloqueio em duas sessões e três mensagens de conta. Integrar o retorno ao carrinho em E09. | — |
@@ -163,7 +163,7 @@ Os links abrem as linhas de teste com os RNFs e os achados associados. As entreg
 
 | Cenário e foco | Entregas | Situação | Variante e evidência |
 | --- | --- | --- | --- |
-| [T01](09-PLANO-DE-TESTES.md#L184) · Configurações e registros sem dados protegidos | E01, E13 | Parcial | Interceptores de Melhor Envio e Mercado Pago, autenticação/JWT, e-mail, pagamento/webhooks, exceções, `Request-ID` e paths com CEP/CPF validados com marcadores sintéticos em testes unitários; `./mvnw verify` 241/241 sem marcadores na saída. Faltam execução ponta a ponta com DEBUG em ambiente, rotação das credenciais e decisão sobre histórico e credencial administrativa padrão. |
+| [T01](09-PLANO-DE-TESTES.md#L184) · Configurações e registros sem dados protegidos | E01, E13 | Parcial | [E01 em 26/12/2026](#t01-em-desenvolvimento) · E13 NE |
 | [T02](09-PLANO-DE-TESTES.md#L185) · Build reproduzível e verificações do frontend | E02, E13 | NE | — |
 | [T03](09-PLANO-DE-TESTES.md#L186) · Base vazia e atualização da V1 em PostgreSQL 17 | E02, E13 | NE | — |
 | [T04](09-PLANO-DE-TESTES.md#L192) · Revogação após falha e renovação simultânea ao bloqueio | E03, E04 | NE | — |
@@ -233,7 +233,7 @@ As decisões em aberto ficam nas tabelas anteriores. Acompanhar aqui ocorrência
 
 | Entrega e origem | Ponto de atenção | Situação | Condição de encerramento ou retomada | Evidência |
 | --- | --- | --- | --- | --- |
-| E01 · SEG-01 | Material sensível versionado; credenciais identificadas como de desenvolvimento, sem ambiente em produção. Credencial administrativa padrão e exemplos de login versionados em migration, documentação e coleções Postman. | Em andamento | Rotacionar as credenciais de desenvolvimento, decidir o tratamento do histórico Git e da credencial administrativa padrão/Postman, e confirmar T01 ponta a ponta antes de distribuir artefatos ou publicar. | [Registro sem valores](06-DEBITOS-TECNICOS.md#L58) |
+| E01 · SEG-01 | O responsável confirmou a troca e a revogação das credenciais de desenvolvimento nos provedores. Decidiu preservar por ora o acesso administrativo e a V13. O histórico Git permanece inalterado. | Risco residual aceito para desenvolvimento | Antes da distribuição, substituir a credencial inicial, conferir sessões e bases novas, validar consumidores e decidir o tratamento do histórico. | [Procedimento administrativo](../../backend/docs/security/ADMIN_CREDENTIALS.md) e [T01](#t01-em-desenvolvimento) |
 | E03 e E04 · V1-04 | A política do segundo login afeta o ensaio de bloqueio simultâneo. | Decisão pendente | Confirmar V2-ADR-04 e demonstrar o estado inicial das duas sessões antes do bloqueio. | [Caracterização](09-PLANO-DE-TESTES.md#L34) |
 | E12 · INT-04 | Havia alterações locais nos fontes e binários Jasper do pedido e do sub-relatório durante a preparação do controle. | Referência a conferir | Identificar a revisão dos quatro arquivos usados na geração dos PDFs e executar T27 com o artefato correspondente. | [Nota no roadmap](10-ROADMAP.md#L5) |
 
@@ -256,5 +256,23 @@ Registrar as versões da API e da web, a situação do esquema e do armazenament
 | 24/12/2026 | E01 | Início da contenção: `backend/.env` retirado do rastreamento do Git e mantido apenas local, ignorado por `backend/.gitignore`. Credenciais confirmadas como de desenvolvimento, sem ambiente em produção. Rotação, revisão do histórico e SEG-08 pendentes. | [SEG-01 e SEG-08](06-DEBITOS-TECNICOS.md). Próximo passo: corrigir o interceptor de frete (SEG-08) e executar T01. |
 | 24/12/2026 | E01 | SEG-08 corrigido: interceptores de Melhor Envio e Mercado Pago registram apenas método, caminho, status e duração; removidos os dumps de requisição/resposta dos clients; buffering de requisição removido dos RestTemplates. Testes com marcadores sintéticos adicionados. | `MelhorEnvioLoggingInterceptorTest` e `MercadoPagoLoggingInterceptorTest`; `./mvnw test` com 190 testes aprovados. Próximo passo: decidir rotação/histórico e concluir T01, depois iniciar E02. |
 | 26/12/2026 | E01 | T01 ampliado: logs, respostas de erro e health sem marcadores sensíveis em fluxos de sucesso, validação e falha; métricas e rastros revisados sem dados protegidos; `X-Request-ID` validado e paths com CEP/CPF mascarados em logs e respostas. Cobertura adicionada para autenticação/JWT, e-mail, pagamento/webhooks, Cnpja, frete, relatórios e handlers de segurança. `backend/.env` permanece fora do rastreamento. | `./mvnw verify` com 241 testes aprovados e zero marcadores sintéticos na saída; pendentes rotação das credenciais, decisão sobre histórico Git e credencial administrativa padrão/Postman, e validação ponta a ponta com DEBUG. Próximo passo: decisões e ações operacionais de SEG-01, depois iniciar E02. |
+| 26/12/2026 | E01 | Recorte local executado. O responsável confirmou a rotação e a revogação nos provedores. A conta administrativa permanece inalterada por sua decisão. | [Verificação complementar de T01](#t01-em-desenvolvimento). O risco residual continua registrado em SEG-01. |
 
-**Próximo registro previsto** — conclusão da contenção de E01 (SEG-01 e T01) e início de E02. Omitir valores, dados pessoais e conteúdo de arquivos de ambiente.
+**Próximo registro previsto** — início de E02, sem liberação para distribuição.
+
+### T01 em desenvolvimento
+
+**26/12/2026 · E01 · M01 · SEG-01 e SEG-08 · RNF-SEG-007 e RNF-OBS-002.** Execução local pelo Codex, sobre `39d5a85` com as mudanças do diretório de trabalho. Esta execução complementa a anterior de 241 testes.
+
+| Verificação | Procedimento e resultado |
+| --- | --- |
+| API e integrações | [SensitiveDataLoggingTest](../../backend/src/test/java/br/com/iraquitantunoda/livrariatunoda/infrastructure/config/logging/SensitiveDataLoggingTest.java) usa MockMvc com filtros, H2, Flyway desativado e os perfis `local` e `test`. Login inválido, login válido e renovação passaram. CEP ausente retornou 404 com caminho tratado. Frete e preferência usaram RestTemplate com respostas simuladas. A consulta de pagamento falhou três vezes com HTTP 500 antes de o webhook retornar 200, comportamento atual da V1. A revisão dessa resposta continua em E08. |
+| Console | A aplicação e os interceptores emitiram mensagens de diagnóstico. O teste verificou ausência de marcadores protegidos e prefixos de tokens. Spring Web ficou em INFO. O diagnóstico dos clientes omite a URI. O filtro preserva identificadores em formato UUID e substitui os demais. |
+| Backend | Java 25, Spring Boot 3.5.9, Mockito 5.17.0. No diretório `backend`, `./mvnw -o -B -DargLine="-javaagent:$HOME/.m2/repository/org/mockito/mockito-core/5.17.0/mockito-core-5.17.0.jar" -Dserver.address=127.0.0.1 verify`. O agente resolveu a falha de autoanexação da JVM. O teste de inicialização precisou de permissão de escuta local. Os 41 relatórios Surefire registraram 248 testes, zero falhas, erros ou ignorados. O JAR contém a configuração atual e a migration V13, sem arquivo `.env`. |
+| Navegador | Next.js 16.3.6. Verificação de tipos e build em cópia isolada com URLs fictícias. 20 páginas estáticas geradas. A busca em 46 arquivos JavaScript não encontrou os padrões pesquisados de testes, nomes de segredos operacionais ou rótulos anteriores de estado. Ensaio isolado do logger Zustand confirmou ausência de valores sintéticos. ESLint nos arquivos alterados sem erros, com três alertas de dependências de hooks já presentes no CartContext. |
+| Docker e entrega | Conferidos os contextos de [CI](../../.github/workflows/deploy.yml), os dois Dockerfiles e os sistemas de arquivos finais exportados localmente pelo Docker. Nenhum `.env` sob a pasta da aplicação. A busca pelos marcadores sintéticos nos arquivos selecionados não encontrou ocorrências. A saída da API inclui a V13. Não houve push nem deploy. |
+| Ferramentas | As duas coleções Postman passaram por leitura de JSON, validação de sintaxe e simulação dos scripts de preparação com variáveis presentes e ausentes, sem tráfego HTTP. A geração local de BCrypt foi exercitada em terminal virtual com segredo sintético e confirmação igual ou divergente. A entrada permaneceu oculta. |
+
+**Limites.** O responsável confirmou a revogação. Nenhuma credencial antiga foi usada para testá-la. A validação dos consumidores reais e do ambiente de destino permanece pendente. A varredura é limitada aos padrões pesquisados. A V13 contém material conhecido no código e no artefato. A decisão sobre o acesso administrativo vale para o desenvolvimento e impede considerar a versão pronta para distribuição.
+
+**Reverificação em 26/12/2026.** A primeira execução bem-sucedida não detectou uma dependência de ordem. Com `StartupApplicationTests` antes de `SensitiveDataLoggingTest`, as três verificações de presença de logs falharam. O perfil `test` inicializava o Logback sem destino para o console e o [Spring Boot 3.5.9](https://github.com/spring-projects/spring-boot/blob/v3.5.9/spring-boot-project/spring-boot/src/main/java/org/springframework/boot/logging/logback/LogbackLoggingSystem.java#L175-L179) reutilizava a configuração. O [Logback](../../backend/src/main/resources/logback-spring.xml#L33) agora ativa o console também em `test`. A suíte completa passou com `-Dsurefire.runOrder=alphabetical` e `-Dsurefire.runOrder=reversealphabetical`, com 248 testes aprovados em cada execução. As três verificações de presença e as de ausência de dados protegidos foram preservadas.

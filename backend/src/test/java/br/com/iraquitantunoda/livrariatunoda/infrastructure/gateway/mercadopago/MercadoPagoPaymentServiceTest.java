@@ -80,7 +80,8 @@ class MercadoPagoPaymentServiceTest {
 
             assertEquals(PAYMENT_URL_MARKER, preference.paymentUrl());
             assertEquals("pref-123", preference.id());
-            assertTrue(logs.contains("Preferência criada. ID: pref-123"));
+            assertTrue(logs.contains("Criando preferência de pagamento"));
+            logs.assertNoSensitiveMarkers("pref-123");
             logs.assertNoSensitiveMarkers(PAYMENT_URL_MARKER);
         }
     }

@@ -158,12 +158,9 @@ Esperado: Lista de 12 tabelas criadas pelas migrations.
 
 O sistema cria automaticamente um usuário admin durante a inicialização (migration V13).
 
-### Credenciais Padrão
+### Acesso administrativo
 
-```
-Email: admin@livraria.com
-Senha: admin123
-```
+Use uma [conta provisionada para desenvolvimento](../security/ADMIN_CREDENTIALS.md). Substitua os campos de exemplo em ambiente privado.
 
 ### Fazer Login
 
@@ -171,8 +168,8 @@ Senha: admin123
 curl -X POST http://localhost:8080/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{
-    "email": "admin@livraria.com",
-    "password": "admin123"
+    "email": "admin@example.invalid",
+    "password": "<senha-local>"
   }'
 ```
 

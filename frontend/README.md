@@ -400,11 +400,7 @@ Backend valida **formato, regras de negócio e segurança**.
 - 🌐 **Consistência**: Mesmas regras para web, mobile, API
 - 🗣️ **i18n**: Mensagens centralizadas
 
-**Credenciais de Teste (Development):**
-```
-Email: admin@livraria.com
-Senha: admin123
-```
+Para entrar, use uma [conta administrativa do ambiente local](../backend/docs/security/ADMIN_CREDENTIALS.md).
 
 ---
 

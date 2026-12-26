@@ -2,32 +2,40 @@ package br.com.iraquitantunoda.livrariatunoda;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
-/**
- * Utilitario para gerar hash BCrypt de senhas.
- * Executar: mvn exec:java -Dexec.mainClass="br.com.iraquitantunoda.livrariatunoda.GenerateBCryptHash"
- */
-public class GenerateBCryptHash {
+import java.nio.CharBuffer;
+import java.util.Arrays;
+
+/** Utilitário local para gerar o verificador de uma nova senha administrativa. */
+public final class GenerateBCryptHash {
+
+    private GenerateBCryptHash() {
+    }
 
     public static void main(String[] args) {
-        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
+        var console = System.console();
+        if (console == null || args.length != 0) {
+            throw new IllegalStateException("Execute em terminal privado, sem argumentos.");
+        }
 
-        String password = "admin123";
-        String hash = encoder.encode(password);
-
-        System.out.println("=================================");
-        System.out.println("GERACAO DE HASH BCRYPT");
-        System.out.println("=================================");
-        System.out.println("Senha: " + password);
-        System.out.println("Hash:  " + hash);
-        System.out.println("=================================");
-        System.out.println("\nVerificacao: " + encoder.matches(password, hash));
-        System.out.println("=================================");
-
-        // Testa o hash da migration atual
-        String oldHash = "$2a$12$P0yvBoH9ucTiDfcUjG5T2uWsfyPLfRsJbpvsSOJ9Aqh1vWvdUOMtK";
-        System.out.println("\nTestando hash da migration:");
-        System.out.println("Hash antigo valido? " + encoder.matches(password, oldHash));
-        System.out.println("=================================");
+        var password = console.readPassword("Nova senha administrativa: ");
+        if (password == null) {
+            return;
+        }
+        try {
+            var confirmation = console.readPassword("Confirme a senha: ");
+            try {
+                if (CharBuffer.wrap(password).chars().allMatch(Character::isWhitespace) || !Arrays.equals(password, confirmation)) {
+                    throw new IllegalArgumentException("Senha em branco ou confirmação diferente.");
+                }
+                var hash = new BCryptPasswordEncoder(12).encode(CharBuffer.wrap(password));
+                console.printf("Verificador BCrypt para uso restrito%n%s%n", hash);
+            } finally {
+                if (confirmation != null) {
+                    Arrays.fill(confirmation, '\0');
+                }
+            }
+        } finally {
+            Arrays.fill(password, '\0');
+        }
     }
 }
-

@@ -361,10 +361,10 @@ Active profile(s): local
 **Verificar:**
 ```bash
 echo $SPRING_PROFILES_ACTIVE
-echo $JWT_SECRET
-
-# Se vazio, variável não está configurada
+if [ -n "${JWT_SECRET:-}" ]; then echo "JWT configurado"; else echo "JWT ausente"; fi
 ```
+
+Execute a verificação em terminal privado, com rastreamento de comandos desativado.
 
 ### Configuração de um profile sobrescreve outra
 

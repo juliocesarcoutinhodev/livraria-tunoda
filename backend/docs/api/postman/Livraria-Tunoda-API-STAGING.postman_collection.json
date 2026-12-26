@@ -1257,6 +1257,21 @@
           "name": "Login Admin",
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const email = pm.environment.get('admin_email');",
+                  "const password = pm.environment.get('admin_password');",
+                  "if (!email || !password) {",
+                  "    console.warn('Defina admin_email e admin_password no ambiente local do Postman.');",
+                  "    pm.execution.skipRequest();",
+                  "}",
+                  "pm.variables.set('admin_login_body', JSON.stringify({ email, password }));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "exec": [
@@ -1266,11 +1281,9 @@
                   "    ",
                   "    // Salva access token",
                   "    pm.collectionVariables.set(\"access_token\", jsonData.accessToken);",
-                  "    console.log(\"Access Token salvo: \" + jsonData.accessToken.substring(0, 20) + \"...\");",
                   "    ",
                   "    // Salva refresh token",
                   "    pm.collectionVariables.set(\"refresh_token\", jsonData.refreshToken);",
-                  "    console.log(\"Refresh Token salvo: \" + jsonData.refreshToken);",
                   "    ",
                   "    // Exibe informacoes",
                   "    console.log(\"Token Type: \" + jsonData.tokenType);",
@@ -1305,7 +1318,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"admin@livraria.com\",\n  \"password\": \"admin123\"\n}"
+              "raw": "{{admin_login_body}}"
             },
             "url": {
               "raw": "{{base_url}}/api/auth/login",
@@ -1335,11 +1348,9 @@
                   "    ",
                   "    // Salva novo access token",
                   "    pm.collectionVariables.set(\"access_token\", jsonData.accessToken);",
-                  "    console.log(\"Novo Access Token salvo: \" + jsonData.accessToken.substring(0, 20) + \"...\");",
                   "    ",
                   "    // Salva novo refresh token",
                   "    pm.collectionVariables.set(\"refresh_token\", jsonData.refreshToken);",
-                  "    console.log(\"Novo Refresh Token salvo: \" + jsonData.refreshToken);",
                   "    ",
                   "    // Exibe informacoes",
                   "    console.log(\"Token Type: \" + jsonData.tokenType);",
@@ -1515,9 +1526,6 @@
                   "    var jsonData = pm.response.json();",
                   "    ",
                   "    console.log(\"Usuario autenticado:\");",
-                  "    console.log(\"- ID: \" + jsonData.id);",
-                  "    console.log(\"- Email: \" + jsonData.email);",
-                  "    console.log(\"- Role: \" + jsonData.role);",
                   "    ",
                   "    pm.test(\"Usuario retornado com sucesso\", function () {",
                   "        pm.response.to.have.status(200);",
@@ -2180,12 +2188,12 @@
     },
     {
       "key": "access_token",
-      "value": "cole-aqui-o-access-token-jwt",
+      "value": "",
       "type": "string"
     },
     {
       "key": "refresh_token",
-      "value": "cole-aqui-o-refresh-token",
+      "value": "",
       "type": "string"
     }
   ],

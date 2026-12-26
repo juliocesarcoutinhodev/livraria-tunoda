@@ -88,7 +88,7 @@ class MelhorEnvioLoggingInterceptorTest {
         assertTrue(logs.stream().anyMatch(message ->
             message.contains("Melhor Envio request")
                 && message.contains("method=POST")
-                && message.contains("path=/api/v2/me/shipment/calculate")
+                && !message.contains("path=")
                 && message.contains("status=200")
         ));
         assertNoMarkerLeaked(logs);
@@ -114,7 +114,7 @@ class MelhorEnvioLoggingInterceptorTest {
         assertTrue(logs.stream().anyMatch(message ->
             message.contains("Melhor Envio request failed")
                 && message.contains("method=POST")
-                && message.contains("path=/api/v2/me/shipment/calculate")
+                && !message.contains("path=")
                 && message.contains("error=IOException")
         ));
         assertNoMarkerLeaked(logs);

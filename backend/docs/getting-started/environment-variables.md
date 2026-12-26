@@ -431,14 +431,10 @@ APPLICATION FAILED TO START
 
 **Verificar:**
 ```bash
-echo $JWT_SECRET
-# Se vazio, variável não está configurada
+if [ -n "${JWT_SECRET:-}" ]; then echo "JWT configurado"; else echo "JWT ausente"; fi
 ```
 
-**Verificar no Spring:**
-```
-# Logs de startup mostram valores (exceto secrets)
-```
+Execute a verificação em terminal privado, com rastreamento de comandos desativado.
 
 ### Conflito de valores
 

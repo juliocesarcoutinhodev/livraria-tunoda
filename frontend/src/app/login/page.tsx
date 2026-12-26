@@ -14,6 +14,7 @@
  */
 
 import { useState, FormEvent, Suspense } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLogin } from "@/hooks";
 import { useRateLimit } from "@/hooks/useRateLimit";
@@ -151,7 +152,7 @@ function LoginForm() {
       <div className="w-full max-w-md">
         {/* Link Voltar para Loja */}
         <div className="mb-6 animate-fade-in">
-          <a
+          <Link
             href="/"
             className="inline-flex items-center gap-2 text-christian-blue hover:text-christian-green transition-colors duration-200 font-medium group"
             aria-label="Voltar para a loja"
@@ -171,7 +172,7 @@ function LoginForm() {
               />
             </svg>
             <span>Voltar para a Loja</span>
-          </a>
+          </Link>
         </div>
 
         {/* Card de Login */}
@@ -299,7 +300,7 @@ function LoginForm() {
                     ? "border-red-300 bg-red-50"
                     : "border-gray-200 bg-white"
                 }`}
-                placeholder="admin@livraria.com"
+                placeholder="Seu e-mail de acesso"
                 aria-invalid={!!errors.email}
                 aria-describedby={errors.email ? "email-error" : undefined}
               />

@@ -68,7 +68,7 @@ class MelhorEnvioClientTest {
             assertEquals(1, result.size());
             assertEquals("1", result.get(0).id());
             assertTrue(logs.contains("1 opções com erro"));
-            assertTrue(logs.contains("Serviço: SEDEX"));
+            logs.assertNoSensitiveMarkers("SEDEX");
             logs.assertNoSensitiveMarkers(ERROR_MARKER);
         }
     }

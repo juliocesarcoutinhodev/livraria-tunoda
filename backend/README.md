@@ -131,15 +131,9 @@ curl http://localhost:8080/api/v1/actuator/health
 **Ambiente de Staging:** [http://hml-tunoda.sp1.br.saveincloud.net.br:8080](http://hml-tunoda.sp1.br.saveincloud.net.br:8080)  
 **Health Check:** [/api/v1/actuator/health](http://hml-tunoda.sp1.br.saveincloud.net.br:8080/api/v1/actuator/health)
 
-## Credenciais de Desenvolvimento
+## Acesso administrativo
 
-**Admin padrão:**
-```
-Email: admin@livraria.com
-Senha: admin123
-```
-
-⚠️ **Altere imediatamente em produção!** Veja [docs/security/ADMIN_CREDENTIALS.md](docs/security/ADMIN_CREDENTIALS.md)
+Use uma conta provisionada para o ambiente. Consulte o [guia de acesso e troca de credenciais](docs/security/ADMIN_CREDENTIALS.md).
 
 ## Principais Endpoints
 

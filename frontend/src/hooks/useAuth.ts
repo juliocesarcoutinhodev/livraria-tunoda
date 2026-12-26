@@ -212,10 +212,10 @@ export function useLogout() {
       queryClient.clear();
       console.log("Logout completo realizado com sucesso");
     },
-    onError: (error) => {
+    onError: () => {
       // Mesmo em erro, limpa cache por segurança
       queryClient.clear();
-      console.warn("Erro no logout, mas cache foi limpo:", error);
+      console.warn("Erro no logout. Cache local limpo.");
     },
   });
 }

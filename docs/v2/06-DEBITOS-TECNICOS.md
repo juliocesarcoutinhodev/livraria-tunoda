@@ -470,7 +470,7 @@ O documento 01 retrata `b23afd4`. Os links abaixo acompanham a árvore em que o 
 - **Evidência** — Validação de campos retorna 400 com lista. Regra de negócio retorna 422 com mensagem. A tela classifica apenas 422 como validação e procura a lista diretamente no erro.
 - **Impacto e risco** — A tela pode perder erros de campo ou deixar de mostrar a mensagem da regra. O login usa um extrator diferente.
 - **Abordagem e verificação** — Ler o corpo HTTP de forma consistente. Testar 400 com dois campos, 422 com mensagem e ausência de resposta, com anúncio acessível.
-- **Fontes** — [`GlobalExceptionHandler:68`](../../backend/src/main/java/br/com/iraquitantunoda/livrariatunoda/infrastructure/exception/GlobalExceptionHandler.java#L68) · [`GlobalExceptionHandler:82`](../../backend/src/main/java/br/com/iraquitantunoda/livrariatunoda/infrastructure/exception/GlobalExceptionHandler.java#L82) · [`api-client.ts:197`](../../frontend/src/lib/api-client.ts#L197) · [`api-client.ts:210`](../../frontend/src/lib/api-client.ts#L210) · [`admin/authors/[id]/edit:162`](../../frontend/src/app/admin/authors/%5Bid%5D/edit/page.tsx#L162)
+- **Fontes** — [`GlobalExceptionHandler:68`](../../backend/src/main/java/br/com/iraquitantunoda/livrariatunoda/infrastructure/exception/GlobalExceptionHandler.java#L68) · [`GlobalExceptionHandler:91`](../../backend/src/main/java/br/com/iraquitantunoda/livrariatunoda/infrastructure/exception/GlobalExceptionHandler.java#L91) · [`api-client.ts:185`](../../frontend/src/lib/api-client.ts#L185) · [`api-client.ts:198`](../../frontend/src/lib/api-client.ts#L198) · [`admin/authors/[id]/edit:162`](../../frontend/src/app/admin/authors/%5Bid%5D/edit/page.tsx#L162)
 
 ### API-05 · Referências opcionais tratadas como obrigatórias
 

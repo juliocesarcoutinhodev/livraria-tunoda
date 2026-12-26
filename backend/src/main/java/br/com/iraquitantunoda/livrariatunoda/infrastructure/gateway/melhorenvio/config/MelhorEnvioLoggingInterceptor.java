@@ -10,7 +10,7 @@ import java.io.IOException;
 
 /**
  * Interceptor de diagnóstico para chamadas ao Melhor Envio.
- * Registra apenas metadados seguros (método, caminho, status e duração).
+ * Registra apenas metadados seguros (método, status e duração).
  * Cabeçalhos e corpos não são registrados para evitar exposição de credenciais e dados pessoais.
  */
 @Slf4j
@@ -29,15 +29,13 @@ public class MelhorEnvioLoggingInterceptor implements ClientHttpRequestIntercept
 
         var startedAt = System.nanoTime();
         var method = request.getMethod().name();
-        var path = request.getURI().getPath();
 
         try {
             var response = execution.execute(request, body);
 
             log.debug(
-                "Melhor Envio request: method={} path={} status={} durationMs={}",
+                "Melhor Envio request: method={} status={} durationMs={}",
                 method,
-                path,
                 response.getStatusCode().value(),
                 elapsedMs(startedAt)
             );
@@ -45,9 +43,8 @@ public class MelhorEnvioLoggingInterceptor implements ClientHttpRequestIntercept
             return response;
         } catch (IOException | RuntimeException e) {
             log.debug(
-                "Melhor Envio request failed: method={} path={} durationMs={} error={}",
+                "Melhor Envio request failed: method={} durationMs={} error={}",
                 method,
-                path,
                 elapsedMs(startedAt),
                 e.getClass().getSimpleName()
             );

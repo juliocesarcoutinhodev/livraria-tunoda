@@ -270,15 +270,7 @@ CREATE INDEX idx_refresh_tokens_user_id ON tb_refresh_tokens(user_id);
 
 ## Usuário Admin Padrão
 
-Criado automaticamente pela migration V13:
-
-```
-Email: admin@livraria.com
-Senha: admin123
-Role: ADMIN
-```
-
-**⚠️ Alterar senha em produção!**
+A migration V13 cria o registro administrativo original. Consulte o [procedimento de substituição da credencial](../security/ADMIN_CREDENTIALS.md) antes de usar a conta.
 
 ## Validações
 

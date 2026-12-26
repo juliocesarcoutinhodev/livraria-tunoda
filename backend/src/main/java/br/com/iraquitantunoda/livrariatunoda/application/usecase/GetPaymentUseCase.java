@@ -24,7 +24,7 @@ public class GetPaymentUseCase {
 
     @Transactional(readOnly = true)
     public PaymentResponse execute(String paymentId) {
-        log.info("Consultando pagamento: {}", paymentId);
+        log.info("Consultando pagamento");
 
         var payment = paymentRepository.findById(PaymentId.of(paymentId))
             .orElseThrow(() -> new ResourceNotFoundException("Pagamento não encontrado"));

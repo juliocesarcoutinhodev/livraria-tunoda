@@ -1,156 +1,28 @@
-# Credenciais de Desenvolvimento - Usuario Administrativo Inicial
+# Acesso administrativo em desenvolvimento
 
-## Usuario Administrativo Padrao
+Use uma conta administrativa do ambiente, com os dados fornecidos pelo responsável por um canal privado. Os exemplos nos guias contêm valores fictícios. Não use exemplos como credenciais reais.
 
-O sistema cria automaticamente um usuario administrativo inicial durante a execucao da migration V13.
+## Estado da conta inicial
 
-### Credenciais de Desenvolvimento
+Em 26/12/2026 o responsável decidiu manter o acesso administrativo atual durante o desenvolvimento. A migration V13 permanece inalterada, inclusive no JAR. Seu conteúdo histórico inclui a credencial inicial. Considere essa credencial conhecida. Mantenha o ambiente isolado e restrinja o acesso aos artefatos.
 
-```
-Email: admin@livraria.com
-Senha: admin123
-```
+A troca das credenciais dos provedores é independente da senha administrativa. Antes de distribuir a aplicação, substituir a credencial da conta inicial em cada base afetada, definir o provisionamento para bases novas, conferir a invalidação das sessões anteriores e testar o novo acesso. Registrar apenas ambiente, responsável, data e resultado. Não editar uma migration já aplicada. Consulte a [documentação do Flyway](https://documentation.red-gate.com/flyway/flyway-concepts/migrations/versioned-migrations).
 
-### Detalhes do Usuario
+## Coleções Postman
 
-- **ID:** `00000000-0000-0000-0000-000000000001`
-- **Nome:** Administrador
-- **Role:** ADMIN
-- **Status:** ACTIVE
+1. Selecione o ambiente correto antes de autenticar. Defina os valores locais de `admin_email` e `admin_password` nesse ambiente e proteja a senha como variável sensível.
+2. A requisição `Login Admin` compõe o JSON no script anterior ao envio. Sem os dois campos, o script solicita ao Postman que ignore o envio.
+3. Os scripts de login e renovação continuam preenchendo `access_token` e `refresh_token` na coleção. Ao encerrar, execute a revogação aplicável e limpe os valores locais. Evite compartilhar ou exportar os valores e o histórico de requisições.
 
----
+Consulte [variáveis do Postman](https://learning.postman.com/docs/sending-requests/variables/variables/). Use ambientes separados para desenvolvimento e homologação.
 
-## Como Fazer Login
+## Geração local de verificador BCrypt
 
-### 1. Via Postman/cURL
+O utilitário `GenerateBCryptHash` exige um console interativo privado e não recebe argumentos. Depois da compilação do backend, execute na pasta `backend` em um terminal sem gravação de sessão.
 
-```bash
-curl -X POST http://localhost:8080/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email": "admin@livraria.com",
-    "password": "admin123"
-  }'
+```sh
+./mvnw dependency:build-classpath -Dmdep.outputFile=target/admin-classpath.txt
+java -cp "target/classes:$(cat target/admin-classpath.txt)" br.com.iraquitantunoda.livrariatunoda.GenerateBCryptHash
 ```
 
-### 2. Via Postman Collection
-
-1. Abra a collection `Livraria-Tunoda-API.postman_collection.json`
-2. Execute o endpoint: `POST /api/auth/login`
-3. Body ja esta pre-preenchido com as credenciais
-4. Tokens sao salvos automaticamente nas variaveis
-
----
-
-## Seguranca
-
-### Ambiente de Desenvolvimento
-
-- Usuario admin criado automaticamente via migration
-- Credenciais fixas para facilitar desenvolvimento
-- Hash BCrypt da senha "admin123": `$2a$12$P0yvBoH9ucTiDfcUjG5T2uWsfyPLfRsJbpvsSOJ9Aqh1vWvdUOMtK`
-
-### Ambiente de Producao
-
-#### IMPORTANTE - ANTES DE DEPLOY EM PRODUCAO:
-
-1. **ALTERAR SENHA IMEDIATAMENTE** apos primeiro acesso
-2. **Considerar criar usuario com email corporativo**
-3. **Nunca usar credenciais padrao em producao**
-4. **Implementar politica de senha forte**
-5. **Habilitar autenticacao de dois fatores (futuro)**
-
-#### Opcoes para Producao:
-
-**Opcao 1: Alterar senha via API (recomendado)**
-- Fazer login com credenciais padrao
-- Usar endpoint de alteracao de senha (quando implementado)
-- Deletar usuario padrao e criar novo
-
-**Opcao 2: Criar usuario via SQL direto no banco**
-```sql
--- Gerar hash da senha segura
--- Usar BCrypt com 12+ rounds
-INSERT INTO tb_users (id, name, email, password_hash, role, status, created_at, updated_at)
-VALUES (
-    UUID(),
-    'Nome Admin Producao',
-    'admin@empresa.com',
-    'HASH_BCRYPT_AQUI',
-    'ADMIN',
-    'ACTIVE',
-    NOW(),
-    NOW()
-);
-```
-
-**Opcao 3: Desabilitar migration V13 em producao**
-- Adicionar profile check na migration
-- Criar usuario manualmente no primeiro deploy
-
----
-
-## Como Gerar Hash BCrypt
-
-### Via Java
-
-```java
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-
-String senha = "minha-senha-segura";
-String hash = new BCryptPasswordEncoder(12).encode(senha);
-System.out.println(hash);
-```
-
-### Via Online Tool (desenvolvimento apenas)
-- [bcrypt-generator.com](https://bcrypt-generator.com/)
-- Usar 12 rounds
-- NUNCA usar para producao (gerar hash localmente)
-
----
-
-## Boas Praticas
-
-### Para Desenvolvimento
-✅ Usar credenciais padrao (admin@livraria.com / admin123)
-✅ Compartilhar credenciais com time de dev
-✅ Documentar claramente no README
-
-### Para Producao
-❌ NUNCA usar credenciais padrao
-❌ NUNCA commitar credenciais reais
-✅ Usar variaveis de ambiente
-✅ Rotacionar senhas periodicamente
-✅ Implementar auditoria de acessos
-✅ Usar senhas fortes (12+ caracteres, misto)
-
----
-
-## Troubleshooting
-
-### Esqueci a senha de desenvolvimento
-- Senha padrao: `admin123`
-- Se alterou e esqueceu, execute migration novamente ou atualize direto no banco
-
-### Usuario nao foi criado
-- Verificar se migration V13 foi executada
-- Verificar logs do Flyway
-- Verificar se tabela tb_users existe
-
-### Erro "Email already exists"
-- Usuario ja foi criado
-- Usar credenciais existentes ou deletar usuario do banco
-
-### Login falha com credenciais corretas
-- Verificar se senha foi alterada no banco
-- Verificar se status do usuario e ACTIVE
-- Verificar logs da aplicacao
-
----
-
-## Referencias
-
-- Migration: `V13__insert-admin-user.sql`
-- Documentacao de Autenticacao: `README.md` (secao Autenticacao JWT)
-- Postman Collection: `docs/Livraria-Tunoda-API.postman_collection.json`
-
+Use uma senha nova e confirme-a quando solicitado. O utilitário exibe o verificador no console e não atualiza o banco. Trate a saída como material restrito. A substituição da credencial e a revogação de sessões exigem um procedimento operacional separado.

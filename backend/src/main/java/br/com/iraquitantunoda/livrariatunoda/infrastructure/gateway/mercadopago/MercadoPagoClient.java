@@ -55,7 +55,7 @@ public class MercadoPagoClient {
                 throw new MercadoPagoException("Mercado Pago retornou resposta vazia");
             }
 
-            log.info("Preferência criada com sucesso. ID: {}", response.id());
+            log.info("Preferência criada com sucesso");
 
             return response;
 
@@ -75,7 +75,7 @@ public class MercadoPagoClient {
         backoff = @Backoff(delay = 1000, multiplier = 2)
     )
     public MercadoPagoPaymentDetails getPaymentDetails(String paymentId) {
-        log.info("Buscando detalhes do pagamento no Mercado Pago. Payment ID: {}", paymentId);
+        log.info("Buscando detalhes do pagamento no Mercado Pago");
 
         try {
             var response = restTemplate.getForObject(
@@ -88,7 +88,7 @@ public class MercadoPagoClient {
                 throw new MercadoPagoException("Mercado Pago retornou resposta vazia ao consultar pagamento");
             }
 
-            log.info("Detalhes do pagamento obtidos. Status: {}", response.status());
+            log.info("Detalhes do pagamento obtidos");
 
             return response;
 

@@ -13,8 +13,8 @@ Sistema de logs estruturados e padronizados para facilitar diagnóstico, auditor
 - ✅ Nível de log configurável por ambiente
 - ✅ MDC (Mapped Diagnostic Context) com `requestId`
 - ✅ Logs de startup, erros globais e requisições críticas
-- ✅ Stacktrace apenas em ambientes não produtivos
-- ✅ Sanitização de dados sensíveis (tokens, senhas, CPF)
+- ✅ Falhas em operações críticas registradas por tipo de exceção
+- ✅ Proteções específicas para dados de autenticação, CEP e CPF
 
 ## 🏗️ Arquitetura
 
@@ -66,7 +66,7 @@ Arquivo localizado em: `src/main/resources/logback-spring.xml`
 
 - `local`, `dev` → Console legível com detalhes
 - `staging` → Console legível com menos detalhes
-- `prod`, `production` → Console JSON sem stacktrace sensível
+- `prod`, `production` → Console JSON
 
 ### Níveis de Log por Ambiente
 
@@ -75,8 +75,7 @@ Arquivo localizado em: `src/main/resources/logback-spring.xml`
 root: INFO
 aplicacao: DEBUG
 sql: DEBUG
-web: DEBUG
-hibernate: TRACE
+web: INFO
 melhor-envio: DEBUG
 mercado-pago: DEBUG
 ```
@@ -103,24 +102,10 @@ mercado-pago: INFO
 
 ### RequestId
 
-Cada requisição recebe um `requestId` único:
-
-1. **Geração Automática:** UUID v4 gerado pelo `RequestIdFilter`
-2. **Header Customizado:** Cliente pode enviar `X-Request-ID` header
-3. **Propagação:** requestId está disponível em todos os logs da requisição
-
-**Exemplo de uso:**
+O `RequestIdFilter` aceita `X-Request-ID` no formato hexadecimal de um UUID com hífens. Sem o cabeçalho ou com outro formato, gera um UUID. Durante a chamada, o filtro disponibiliza `requestId` no MDC da thread e remove essa chave ao terminar. O identificador serve para correlação. Repetições são possíveis e o formato não comprova identidade.
 
 ```bash
-# Cliente envia requestId customizado
-curl -H "X-Request-ID: custom-123" http://localhost:8080/api/...
-```
-
-**Logs resultantes:**
-```
-2026-01-17 10:30:45 [http-nio-8080-exec-1] [custom-123] INFO ...
-2026-01-17 10:30:46 [http-nio-8080-exec-1] [custom-123] DEBUG ...
-2026-01-17 10:30:47 [http-nio-8080-exec-1] [custom-123] INFO ...
+curl -H "X-Request-ID: 5c95ffbb-42e6-4cfe-b48f-20f91269a938" http://localhost:8080/api/public/books
 ```
 
 ### Como Usar no Código
@@ -163,17 +148,7 @@ INFO - Iniciando operação crítica: CreatePaymentUseCase.execute
 INFO - Operação crítica concluída com sucesso: CreatePaymentUseCase.execute em 245ms
 ```
 
-**Erro (Local/Dev):**
-```
-ERROR - Erro na operação crítica: CreatePaymentUseCase.execute após 123ms
-java.lang.IllegalArgumentException: Argumento inválido
-    at ...
-```
-
-**Erro (Produção):**
-```
-ERROR - Erro na operação crítica: CreatePaymentUseCase.execute após 123ms - Erro: Argumento inválido
-```
+Em caso de erro, o aspecto registra classe, método, duração e tipo da exceção. A exceção segue para o tratamento da aplicação.
 
 ## 🛡️ Segurança e Sanitização
 
@@ -187,22 +162,11 @@ ERROR - Erro na operação crítica: CreatePaymentUseCase.execute após 123ms - 
 - Códigos de segurança (CVV)
 - Chaves de API
 
-### Sanitização Automática
+### Limites do diagnóstico
 
-O `CriticalOperationsLoggingAspect` sanitiza automaticamente:
+O aspecto registra metadados e não inspeciona os argumentos. Os interceptores de frete e pagamento omitem caminhos, cabeçalhos e corpos. Os handlers usam `RequestPathSanitizer` para a rota de CEP e os segmentos reconhecidos de CPF e CEP. Essa proteção não abrange campos novos ou outros emissores de log automaticamente.
 
-```java
-// Entrada original:
-token=abc123, password=secret, cpf=12345678901
-
-// Log sanitizado:
-token=***, password=***, cpf=***
-```
-
-**Regex de sanitização:**
-```java
-argStr.replaceAll("(?i)(token|password|senha|cpf|card)=[^,\\s}]+", "$1=***")
-```
+Mantenha `org.springframework.web` em `INFO` ou mais restritivo. Com `DEBUG`, o [Spring MVC](https://github.com/spring-projects/spring-framework/blob/v6.2.15/spring-webmvc/src/main/java/org/springframework/web/servlet/mvc/method/annotation/AbstractMessageConverterMethodArgumentResolver.java#L223-L225) e o [RestTemplate](https://github.com/spring-projects/spring-framework/blob/v6.2.15/spring-web/src/main/java/org/springframework/web/client/RestTemplate.java#L1060-L1069) podem registrar objetos fora dos interceptores da aplicação. Confira a [orientação da OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html#data-to-exclude).
 
 ## 📈 Exemplos de Logs
 
@@ -226,26 +190,9 @@ argStr.replaceAll("(?i)(token|password|senha|cpf|card)=[^,\\s}]+", "$1=***")
 2026-01-17 10:30:46 [http-nio-8080-exec-1] [a1b2c3d4] INFO  CreatePaymentUseCase - Operação crítica concluída em 1234ms
 ```
 
-### Erro Global
+### Erro global
 
-**Local/Dev:**
-```
-2026-01-17 10:30:50 [http-nio-8080-exec-2] [b2c3d4e5] ERROR GlobalExceptionHandler - Erro interno do servidor: null pointer - Path: /api/payments/123
-java.lang.NullPointerException: Cannot invoke method on null
-    at br.com.iraquitantunoda.livrariatunoda.application.usecase.GetPaymentUseCase.execute(GetPaymentUseCase.java:45)
-    at ...
-```
-
-**Produção:**
-```json
-{
-  "timestamp": "2026-01-17T10:30:50.123Z",
-  "level": "ERROR",
-  "logger": "GlobalExceptionHandler",
-  "message": "Erro interno do servidor: null pointer - Path: /api/payments/123 - Exception: NullPointerException",
-  "requestId": "b2c3d4e5"
-}
-```
+Para uma falha inesperada, o handler registra identificador de correlação, caminho tratado e classe da exceção. A mensagem original do provedor permanece fora da resposta de erro interno.
 
 ## 🔎 Busca e Análise
 
@@ -390,17 +337,9 @@ aws logs tail /aws/ecs/livraria-tunoda --follow --format json
 
 ## 🧪 Testando Logs
 
-### Ambiente Local
+### Teste integrado local
 
-```bash
-# Iniciar aplicação
-./mvnw spring-boot:run
-
-# Fazer requisição
-curl http://localhost:8080/api/public/books
-
-# Observar logs no console
-```
+Em `backend`, execute `./mvnw -Dtest=SensitiveDataLoggingTest test` com o agente Mockito configurado, conforme a [evidência de T01](../../../docs/v2/11-CONTROLE-DE-PROGRESSO.md#t01-em-desenvolvimento). Os cenários usam MockMvc, H2 e provedores simulados. Verificam a saída do console com diagnóstico da aplicação e das integrações habilitado.
 
 ### Validar JSON em Produção
 

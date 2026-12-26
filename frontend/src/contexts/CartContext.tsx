@@ -87,7 +87,10 @@ const getErrorMessage = (error: unknown, fallback: string) => {
   return fallback;
 };
 
-const logCartDebug = (message: string, payload?: Record<string, unknown>) => {
+const logCartDebug = (
+  message: string,
+  payload?: Record<string, number | boolean>
+) => {
   if (process.env.NODE_ENV !== "development") {
     return;
   }
@@ -121,14 +124,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const ensureCartId = async () => {
     const stored = localStorage.getItem("cartId");
     if (stored && stored !== "undefined" && stored !== "null") {
-      logCartDebug("ensureCartId: using stored cartId", { cartId: stored });
+      logCartDebug("ensureCartId: using stored cartId");
       setState((prev) => ({ ...prev, cartId: stored }));
       return stored;
     }
 
     const cart = await cartService.create();
     localStorage.setItem("cartId", cart.id);
-    logCartDebug("ensureCartId: created new cartId", { cartId: cart.id });
+    logCartDebug("ensureCartId: created new cartId");
     applyCart(cart, cart.id);
     return cart.id;
   };
@@ -144,16 +147,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try {
       const cart = await cartService.getById(currentCartId);
       logCartDebug("fetchCart: fetched cart", {
-        cartId: currentCartId,
         itemCount: cart.itemCount,
         itemsLength: cart.items.length,
       });
       return { cart, cartId: currentCartId };
     } catch (error) {
       if (axios.isAxiosError(error) && error.response?.status === 404) {
-        logCartDebug("fetchCart: cartId not found (404), creating new cart", {
-          cartId: currentCartId,
-        });
+        logCartDebug("fetchCart: cartId not found (404), creating new cart");
         const cart = await cartService.create();
         localStorage.setItem("cartId", cart.id);
         return { cart, cartId: cart.id };
@@ -188,7 +188,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const hasSnapshot =
         !!snapshot.cartId || snapshot.items.length > 0 || snapshot.itemCount > 0;
       logCartDebug("init: snapshot", {
-        cartId: snapshot.cartId,
         itemCount: snapshot.itemCount,
         itemsLength: snapshot.items.length,
       });
@@ -215,7 +214,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
           logCartDebug("init: decide applyCart", {
             hasServerItems,
             hasLocalItems,
-            cartId,
           });
           if (hasServerItems || !hasLocalItems) {
             applyCart(cart, cartId);
@@ -246,12 +244,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     logCartDebug("state: updated", {
-      cartId: state.cartId,
       itemCount: state.itemCount,
       itemsLength: state.items.length,
       isLoading: state.isLoading,
     });
-  }, [state.cartId, state.itemCount, state.items.length, state.isLoading]);
+  }, [state.itemCount, state.items.length, state.isLoading]);
 
   useEffect(() => {
     if (!pathname) {
@@ -261,7 +258,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       hasHandledPathname.current = true;
       return;
     }
-    logCartDebug("route change: refreshCart", { pathname });
+    logCartDebug("route change: refreshCart");
     void refreshCart();
   }, [pathname, refreshCart]);
 
@@ -286,7 +283,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
     try {
       const currentCartId = await ensureCartId();
-      logCartDebug("addItem: start", { cartId: currentCartId });
+      logCartDebug("addItem: start");
       const existing = previous.items.find(
         (item) => item.bookId === payload.bookId
       );
@@ -333,7 +330,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
         quantity,
       });
       logCartDebug("addItem: server response", {
-        cartId: currentCartId,
         itemCount: cart.itemCount,
         itemsLength: cart.items.length,
       });

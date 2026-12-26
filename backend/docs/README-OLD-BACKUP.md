@@ -902,7 +902,7 @@ POST /api/auth/login
 Content-Type: application/json
 
 {
-  "email": "admin@livraria.com",
+  "email": "admin@example.invalid",
   "password": "senha123"
 }
 
@@ -946,7 +946,7 @@ Authorization: Bearer {accessToken}
 Response: 200 OK
 {
   "id": "550e8400-e29b-41d4-a716-446655440000",
-  "email": "admin@livraria.com",
+  "email": "admin@example.invalid",
   "role": "ADMIN"
 }
 
@@ -1318,8 +1318,8 @@ Resposta esperada:
 O sistema cria automaticamente um usuário admin durante a inicialização (migration V13):
 
 ```
-Email: admin@livraria.com
-Senha: admin123
+Email: admin@example.invalid
+Senha: <senha-local>
 ```
 
 **Fazer login:**
@@ -1327,8 +1327,8 @@ Senha: admin123
 curl -X POST http://localhost:8080/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{
-    "email": "admin@livraria.com",
-    "password": "admin123"
+    "email": "admin@example.invalid",
+    "password": "<senha-local>"
   }'
 ```
 
@@ -1569,7 +1569,7 @@ Esperado: Lista de 12 tabelas
 ```bash
 curl -X POST http://localhost:8080/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"admin@livraria.com","password":"admin123"}'
+  -d '{"email":"admin@example.invalid","password":"<senha-local>"}'
 ```
 Esperado: Tokens JWT válidos
 
@@ -2527,7 +2527,7 @@ server:
 # 1. Fazer login com credenciais padrão
 curl -X POST http://seu-dominio.com/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"admin@livraria.com","password":"admin123"}'
+  -d '{"email":"admin@example.invalid","password":"<senha-local>"}'
 
 # 2. Usar endpoint de alteração de senha (implementar futuramente)
 # Por enquanto, altere diretamente no banco:
@@ -2536,7 +2536,7 @@ docker exec -it postgres-db psql -U livraria_user -d livraria_db
 
 UPDATE tb_users 
 SET password_hash = '$2a$12$NOVO_HASH_BCrypt_AQUI'
-WHERE email = 'admin@livraria.com';
+WHERE email = 'admin@example.invalid';
 ```
 
 **Gerar hash BCrypt:**
@@ -4542,7 +4542,7 @@ MELHOR_ENVIO_FROM_CEP=03295-000  # CEP de origem (sua loja)
 
 - ✅ Story #48: Usuário administrativo inicial
 - ✅ Migration V13 cria usuário admin padrão
-- ✅ Credenciais de desenvolvimento: admin@livraria.com / admin123
+- Acesso administrativo conforme o [guia atual](security/ADMIN_CREDENTIALS.md).
 - ✅ Hash BCrypt gerado com 12 rounds
 - ✅ UUID fixo para usuário inicial
 - ✅ Documentação completa (ADMIN_CREDENTIALS.md)

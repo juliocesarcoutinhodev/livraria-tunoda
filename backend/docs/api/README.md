@@ -73,8 +73,8 @@ POST /api/auth/login
 Content-Type: application/json
 
 {
-  "email": "admin@livraria.com",
-  "password": "admin123"
+  "email": "admin@example.invalid",
+  "password": "<senha-local>"
 }
 
 # Response: tokens no body + cookies HttpOnly

@@ -50,17 +50,15 @@ public class WebhookController {
         }
 
         try {
-            // Processa webhook de forma assíncrona para não bloquear resposta
             processMercadoPagoWebhookUseCase.execute(mercadoPagoPaymentId);
 
-            log.info("Webhook processado com sucesso. Payment ID do MP: {}", mercadoPagoPaymentId);
+            log.info("Webhook processado com sucesso");
             return ResponseEntity.ok().build();
 
         } catch (Exception e) {
             // Mesmo em caso de erro, retorna 200 para o Mercado Pago não reenviar
             // O erro já foi logado pelo use case
-            log.error("Erro ao processar webhook. Payment ID do MP: {}. Error: {}",
-                mercadoPagoPaymentId, e.getClass().getSimpleName());
+            log.error("Erro ao processar webhook. Error: {}", e.getClass().getSimpleName());
             return ResponseEntity.ok().build();
         }
     }

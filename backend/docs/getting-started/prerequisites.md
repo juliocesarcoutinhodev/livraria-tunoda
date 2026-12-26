@@ -269,10 +269,10 @@ git --version
 # ✓ Deve mostrar versão instalada
 
 # 5. Variáveis de ambiente
-echo $JWT_SECRET
-echo $MELHOR_ENVIO_TOKEN
-echo $MERCADO_PAGO_ACCESS_TOKEN
-# ✓ Deve mostrar os valores configurados
+# Em Bash, com rastreamento de comandos desativado
+for nome in JWT_SECRET MELHOR_ENVIO_TOKEN MERCADO_PAGO_ACCESS_TOKEN; do
+  if [[ -n "${!nome:-}" ]]; then echo "$nome configurado"; else echo "$nome ausente"; fi
+done
 ```
 
 ## Próximos Passos

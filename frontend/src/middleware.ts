@@ -75,8 +75,6 @@ function isAdminRoute(pathname: string): boolean {
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  console.log("[Middleware] Checking route:", pathname);
-
   // Permite acesso às rotas públicas (exato match)
   if (PUBLIC_ROUTES.includes(pathname)) {
     console.log("[Middleware] Public route - allowing access");

@@ -11,8 +11,8 @@ Cliente envia email e senha:
 ```json
 POST /api/auth/login
 {
-  "email": "admin@livraria.com",
-  "password": "admin123"
+  "email": "admin@example.invalid",
+  "password": "<senha-local>"
 }
 ```
 
@@ -83,7 +83,7 @@ Header.Payload.Signature
 ```json
 {
   "sub": "user-uuid",
-  "email": "admin@livraria.com",
+  "email": "admin@example.invalid",
   "role": "ADMIN",
   "iat": 1705584000,
   "exp": 1705584900

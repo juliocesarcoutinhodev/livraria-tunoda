@@ -145,26 +145,14 @@ apiClient.interceptors.response.use(
       }
     }
 
-    // Erro 403: Sem permissão
-    if (error.response?.status === 403) {
-      console.error("Acesso negado:", error.response.data?.message);
-      // Opcionalmente redirecionar para página de erro
-    }
-
-    // Erro 422: Validação
-    if (error.response?.status === 422) {
-      const apiError = error.response.data;
-      console.error("Erro de validação:", apiError.errors || apiError.message);
-    }
-
-    // Erro 5xx: Servidor
-    if (error.response && error.response.status >= 500) {
-      console.error("Erro no servidor:", error.response.data?.message);
-    }
-
-    // Erro de rede
+    // Não enviar o corpo da resposta ou a configuração da requisição ao console.
     if (!error.response) {
-      console.error("Erro de rede:", error.message);
+      console.error("Erro de rede.");
+    } else if (
+      [403, 422].includes(error.response.status) ||
+      error.response.status >= 500
+    ) {
+      console.error("Falha na requisição HTTP", error.response.status);
     }
 
     return Promise.reject(error);

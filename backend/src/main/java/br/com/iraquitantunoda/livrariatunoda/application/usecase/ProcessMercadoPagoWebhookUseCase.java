@@ -34,18 +34,15 @@ public class ProcessMercadoPagoWebhookUseCase {
      */
     @Transactional
     public void execute(String mercadoPagoPaymentId) {
-        log.info("Processando webhook do Mercado Pago. Payment ID do MP: {}", mercadoPagoPaymentId);
+        log.info("Processando webhook do Mercado Pago");
 
         // Busca detalhes atualizados do pagamento no Mercado Pago
         var paymentDetails = mercadoPagoClient.getPaymentDetails(mercadoPagoPaymentId);
 
-        log.info("Detalhes obtidos do MP. Status: {}, ExternalRef: {}",
-            paymentDetails.status(), paymentDetails.externalReference());
-
         // Busca Payment no sistema pela externalReference (que é nosso paymentId)
         var payment = paymentRepository.findByExternalReference(paymentDetails.externalReference())
             .orElseThrow(() -> {
-                log.warn("Payment não encontrado para externalReference: {}", paymentDetails.externalReference());
+                log.warn("Pagamento não encontrado para a referência recebida");
                 return new ResourceNotFoundException("Pagamento não encontrado");
             });
 
@@ -118,7 +115,7 @@ public class ProcessMercadoPagoWebhookUseCase {
             order.expire();
 
         } else {
-            log.info("Payment {} permanece pendente. Status do MP: {}", payment.getId().getValue(), paymentDetails.status());
+            log.info("Pagamento {} permanece pendente", payment.getId().getValue());
         }
 
         // Persiste alterações do pagamento e do pedido

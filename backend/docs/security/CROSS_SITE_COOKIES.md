@@ -224,8 +224,8 @@ fetch('https://localhost:8443/api/auth/login', {
   headers: { 'Content-Type': 'application/json' },
   credentials: 'include',
   body: JSON.stringify({
-    email: 'admin@livraria.com',
-    password: 'sua-senha'
+    email: 'admin@example.invalid',
+    password: '<senha-local>'
   })
 })
 .then(r => r.json())

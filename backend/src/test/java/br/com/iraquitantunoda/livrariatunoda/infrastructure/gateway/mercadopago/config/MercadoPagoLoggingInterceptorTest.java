@@ -88,7 +88,7 @@ class MercadoPagoLoggingInterceptorTest {
         assertTrue(logs.stream().anyMatch(message ->
             message.contains("Mercado Pago request")
                 && message.contains("method=POST")
-                && message.contains("path=/checkout/preferences")
+                && !message.contains("path=")
                 && message.contains("status=201")
         ));
         assertNoMarkerLeaked(logs);
@@ -113,7 +113,7 @@ class MercadoPagoLoggingInterceptorTest {
         assertTrue(logs.stream().anyMatch(message ->
             message.contains("Mercado Pago request failed")
                 && message.contains("method=GET")
-                && message.contains("path=/v1/payments/123")
+                && !message.contains("path=")
                 && message.contains("error=IOException")
         ));
         assertNoMarkerLeaked(logs);

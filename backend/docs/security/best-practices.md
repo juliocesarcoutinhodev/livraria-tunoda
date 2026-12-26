@@ -24,17 +24,7 @@ Recomendações para manter o sistema seguro em produção.
 
 ### Produção
 
-1. Fazer login com credenciais padrão
-2. **ALTERAR SENHA IMEDIATAMENTE**
-3. Usar senha forte e única
-4. Não compartilhar credenciais
-
-```bash
-# Alterar senha (via SQL)
-UPDATE tb_users 
-SET password_hash = '$2a$12$NOVO_HASH_AQUI'
-WHERE email = 'admin@livraria.com';
-```
+Antes de expor a aplicação, substitua a credencial original e valide o acesso com uma conta exclusiva do ambiente. Confira a revogação das sessões anteriores e o provisionamento de bases novas no [guia administrativo](ADMIN_CREDENTIALS.md).
 
 ## HTTPS
 
