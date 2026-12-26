@@ -28,7 +28,6 @@ logging:
     br.com.iraquitantunoda.livrariatunoda: DEBUG
     org.springframework.web: DEBUG
     org.hibernate.SQL: DEBUG
-    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
     br.com.iraquitantunoda.livrariatunoda.infrastructure.gateway.melhorenvio: DEBUG
     br.com.iraquitantunoda.livrariatunoda.infrastructure.gateway.mercadopago: DEBUG
   pattern:

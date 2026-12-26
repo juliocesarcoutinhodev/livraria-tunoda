@@ -98,7 +98,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             log.debug("Usuario autenticado via JWT: {} (Role: {})", userId.getValue(), role);
 
         } catch (Exception e) {
-            log.error("Erro ao processar token JWT: {}", e.getMessage());
+            log.error("Erro ao processar token JWT: {}", e.getClass().getSimpleName());
         }
 
         filterChain.doFilter(request, response);

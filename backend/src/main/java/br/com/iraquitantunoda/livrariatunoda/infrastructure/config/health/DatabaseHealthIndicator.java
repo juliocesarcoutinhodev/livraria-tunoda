@@ -41,7 +41,7 @@ public class DatabaseHealthIndicator implements HealthIndicator {
         } catch (Exception e) {
             return Health.down()
                 .withDetail("database", "PostgreSQL")
-                .withDetail("error", e.getMessage())
+                .withDetail("error", e.getClass().getSimpleName())
                 .build();
         }
     }

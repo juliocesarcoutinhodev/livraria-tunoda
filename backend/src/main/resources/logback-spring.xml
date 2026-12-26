@@ -38,7 +38,6 @@
         <logger name="br.com.iraquitantunoda.livrariatunoda" level="DEBUG"/>
         <logger name="org.springframework.web" level="DEBUG"/>
         <logger name="org.hibernate.SQL" level="DEBUG"/>
-        <logger name="org.hibernate.type.descriptor.sql.BasicBinder" level="TRACE"/>
         <logger name="br.com.iraquitantunoda.livrariatunoda.infrastructure.gateway.melhorenvio" level="DEBUG"/>
         <logger name="br.com.iraquitantunoda.livrariatunoda.infrastructure.gateway.mercadopago" level="DEBUG"/>
     </springProfile>

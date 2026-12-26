@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 /**
  * Filtro para adicionar requestId ao MDC (Mapped Diagnostic Context).
@@ -21,6 +22,7 @@ public class RequestIdFilter implements Filter {
 
     private static final String REQUEST_ID_HEADER = "X-Request-ID";
     private static final String MDC_REQUEST_ID_KEY = "requestId";
+    private static final Pattern SAFE_REQUEST_ID = Pattern.compile("[A-Za-z0-9._-]{1,64}");
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
@@ -29,9 +31,9 @@ public class RequestIdFilter implements Filter {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
 
         try {
-            // Tenta obter requestId do header, senao gera um novo
+            // Aceita somente requestId com formato seguro; caso contrario gera um novo
             String requestId = httpRequest.getHeader(REQUEST_ID_HEADER);
-            if (requestId == null || requestId.isBlank()) {
+            if (requestId == null || !SAFE_REQUEST_ID.matcher(requestId).matches()) {
                 requestId = UUID.randomUUID().toString();
             }
 

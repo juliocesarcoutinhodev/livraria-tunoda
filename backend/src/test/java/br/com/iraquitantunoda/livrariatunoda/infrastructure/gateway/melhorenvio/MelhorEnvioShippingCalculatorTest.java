@@ -10,6 +10,8 @@ import br.com.iraquitantunoda.livrariatunoda.domain.model.vo.ShippingOption;
 import br.com.iraquitantunoda.livrariatunoda.domain.model.vo.Weight;
 import br.com.iraquitantunoda.livrariatunoda.infrastructure.gateway.melhorenvio.config.MelhorEnvioProperties;
 import br.com.iraquitantunoda.livrariatunoda.infrastructure.gateway.melhorenvio.dto.MelhorEnvioCalculateResponse;
+import br.com.iraquitantunoda.livrariatunoda.support.LogCapture;
+import ch.qos.logback.classic.Level;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,7 +23,9 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -70,17 +74,60 @@ class MelhorEnvioShippingCalculatorTest {
     @Test
     @DisplayName("Deve lançar exceção quando não houver opções permitidas")
     void shouldThrowExceptionWhenNoAllowedOptions() {
+        var postalCodeMarker = "98765-432";
         when(client.calculate(any())).thenReturn(List.of(
             response("3", ".Package", "Jadlog", BigDecimal.valueOf(17.65), 10)
         ));
 
-        var exception = assertThrows(BusinessException.class,
-            () -> calculator.calculate(createQuote()));
+        try (var logs = new LogCapture(MelhorEnvioShippingCalculator.class, Level.TRACE)) {
+            var exception = assertThrows(BusinessException.class,
+                () -> calculator.calculate(createQuote(postalCodeMarker)));
 
-        assertEquals("Nenhuma opção de frete disponível para o CEP informado", exception.getMessage());
+            assertEquals("Nenhuma opção de frete disponível para o CEP informado", exception.getMessage());
+            assertFalse(exception.getMessage().contains(postalCodeMarker));
+            logs.assertNoSensitiveMarkers(postalCodeMarker);
+        }
+    }
+
+    @Test
+    @DisplayName("Deve ocultar CEP de destino nos logs de sucesso")
+    void shouldNotLogDestinationPostalCodeOnSuccess() {
+        var postalCodeMarker = "98765-432";
+        when(client.calculate(any())).thenReturn(List.of(
+            response("1", "PAC", "Correios", BigDecimal.valueOf(17.89), 8)
+        ));
+
+        try (var logs = new LogCapture(MelhorEnvioShippingCalculator.class, Level.TRACE)) {
+            var result = calculator.calculate(createQuote(postalCodeMarker));
+
+            assertEquals(1, result.getOptions().size());
+            assertTrue(logs.contains("Calculando frete para cotação"));
+            logs.assertNoSensitiveMarkers(postalCodeMarker);
+        }
+    }
+
+    @Test
+    @DisplayName("Deve ocultar mensagem de exceção inesperada no cálculo")
+    void shouldNotLogUnexpectedExceptionMessage() {
+        var errorMarker = "SYNTHETIC-MELHOR-ENVIO-ERROR-MARKER-8c2f";
+        when(client.calculate(any())).thenThrow(new IllegalStateException(errorMarker));
+
+        try (var logs = new LogCapture(MelhorEnvioShippingCalculator.class, Level.TRACE)) {
+            var exception = assertThrows(RuntimeException.class,
+                () -> calculator.calculate(createQuote("01310-100")));
+
+            assertEquals("Falha ao calcular frete", exception.getMessage());
+            assertFalse(exception.getMessage().contains(errorMarker));
+            assertTrue(logs.contains("IllegalStateException"));
+            logs.assertNoSensitiveMarkers(errorMarker);
+        }
     }
 
     private ShippingQuote createQuote() {
+        return createQuote("01310-100");
+    }
+
+    private ShippingQuote createQuote(String postalCode) {
         var items = List.of(ShippingItem.create(
             BookId.generate(),
             "Clean Code",
@@ -98,7 +145,7 @@ class MelhorEnvioShippingCalculatorTest {
             "PENDING"
         );
 
-        return ShippingQuote.create(CartId.generate(), "01310-100", items, List.of(temporaryOption));
+        return ShippingQuote.create(CartId.generate(), postalCode, items, List.of(temporaryOption));
     }
 
     private MelhorEnvioCalculateResponse response(

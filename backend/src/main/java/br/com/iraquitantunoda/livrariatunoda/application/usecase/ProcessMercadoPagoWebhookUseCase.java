@@ -83,11 +83,11 @@ public class ProcessMercadoPagoWebhookUseCase {
                 log.info("Iniciando deducao de estoque para order: {}", order.getId().getValue());
                 deductStockFromOrderUseCase.execute(order);
             } catch (Exception e) {
-                log.error("Erro ao deduzir estoque para order: {}. Erro: {}",
-                    order.getId().getValue(), e.getMessage(), e);
+                log.error("Erro ao deduzir estoque para order: {}. error={}",
+                    order.getId().getValue(), e.getClass().getSimpleName());
                 // Expira o pedido (ainda está PENDING)
                 order.expire();
-                throw new BusinessException("Erro ao deduzir estoque: " + e.getMessage());
+                throw new BusinessException("Erro ao deduzir estoque");
             }
 
             // Regra: Pagamento APPROVED + Estoque Deduzido -> Order.confirm()
@@ -96,7 +96,7 @@ public class ProcessMercadoPagoWebhookUseCase {
             sendOrderApprovedEmailUseCase.execute(order);
 
         } else if (paymentDetails.isRejected()) {
-            log.info("Rejeitando payment: {}. Motivo: {}", payment.getId().getValue(), paymentDetails.statusDetail());
+            log.info("Rejeitando payment: {}", payment.getId().getValue());
             payment.reject(paymentDetails.statusDetail());
 
             // Regra: Pagamento REJECTED -> Pedido permanece PENDING

@@ -36,7 +36,8 @@ public class JasperShippingLabelGenerator implements ShippingLabelGenerator {
         try (InputStream labelStream = new ClassPathResource(LABEL_REPORT_PATH).getInputStream()) {
             this.labelReport = (JasperReport) JRLoader.loadObject(labelStream);
         } catch (IOException | JRException ex) {
-            log.error("Erro ao carregar o template da etiqueta de envio", ex);
+            log.error("Erro ao carregar o template da etiqueta de envio: error={}",
+                ex.getClass().getSimpleName());
             throw new IllegalStateException("Falha ao inicializar template da etiqueta", ex);
         }
     }
@@ -50,7 +51,8 @@ public class JasperShippingLabelGenerator implements ShippingLabelGenerator {
             JasperPrint print = JasperFillManager.fillReport(labelReport, parameters, connection);
             return JasperExportManager.exportReportToPdf(print);
         } catch (JRException | SQLException ex) {
-            log.error("Erro ao gerar etiqueta do pedido {}", orderId, ex);
+            log.error("Erro ao gerar etiqueta do pedido {}: error={}",
+                orderId, ex.getClass().getSimpleName());
             throw new BusinessException("Nao foi possivel gerar a etiqueta do pedido");
         }
     }

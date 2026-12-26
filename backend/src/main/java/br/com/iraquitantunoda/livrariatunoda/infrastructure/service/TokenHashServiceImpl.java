@@ -30,7 +30,7 @@ public class TokenHashServiceImpl implements TokenHashService {
             byte[] hashBytes = digest.digest(token.getBytes(StandardCharsets.UTF_8));
             return bytesToHex(hashBytes);
         } catch (NoSuchAlgorithmException e) {
-            log.error("Erro ao gerar hash de token: {}", e.getMessage());
+            log.error("Erro ao gerar hash de token: {}", e.getClass().getSimpleName());
             throw new BusinessException("Erro ao processar token");
         }
     }

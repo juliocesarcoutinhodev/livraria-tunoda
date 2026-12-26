@@ -30,8 +30,7 @@ public class MelhorEnvioShippingCalculator implements ShippingCalculator {
 
     @Override
     public ShippingQuote calculate(ShippingQuote quote) {
-        log.info("Calculando frete para cotação {} - Destino: {}",
-            quote.getId().getValue(), quote.getToPostalCode());
+        log.info("Calculando frete para cotação {}", quote.getId().getValue());
 
         try {
             var request = buildRequest(quote);
@@ -57,12 +56,12 @@ public class MelhorEnvioShippingCalculator implements ShippingCalculator {
             );
 
         } catch (BusinessException e) {
-            log.warn("Erro ao calcular frete para cotação {}: {}",
-                quote.getId().getValue(), e.getMessage());
+            log.warn("Erro ao calcular frete para cotação {}: error={}",
+                quote.getId().getValue(), e.getClass().getSimpleName());
             throw e;
         } catch (Exception e) {
-            log.error("Erro ao calcular frete para cotação {}: {}",
-                quote.getId().getValue(), e.getMessage());
+            log.error("Erro ao calcular frete para cotação {}: error={}",
+                quote.getId().getValue(), e.getClass().getSimpleName());
             throw new RuntimeException("Falha ao calcular frete", e);
         }
     }

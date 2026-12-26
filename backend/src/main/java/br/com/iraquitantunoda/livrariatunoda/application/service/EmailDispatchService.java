@@ -26,7 +26,7 @@ public class EmailDispatchService {
             try {
                 emailSender.send(message);
             } catch (Exception e) {
-                log.error("Erro ao enviar email para {}", message.getTo().getValue(), e);
+                log.error("Erro ao enviar email. Error: {}", e.getClass().getSimpleName());
             }
         });
     }

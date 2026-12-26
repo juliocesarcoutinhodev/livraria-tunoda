@@ -41,6 +41,6 @@ public class GmailEmailService implements EmailSender {
         } catch (MessagingException e) {
             throw new EmailSendException("Erro ao preparar email", e);
         }
-        log.info("Email enviado para {}", message.getTo().getValue());
+        log.info("Email enviado com sucesso");
     }
 }

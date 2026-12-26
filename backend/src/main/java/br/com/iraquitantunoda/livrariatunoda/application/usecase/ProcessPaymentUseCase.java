@@ -60,8 +60,8 @@ public class ProcessPaymentUseCase {
         // Persiste
         var savedPayment = paymentRepository.save(payment);
 
-        log.info("Pagamento processado com sucesso. ExternalReference: {}, URL: {}",
-            preference.id(), preference.paymentUrl());
+        log.info("Pagamento processado com sucesso. GatewayPreferenceId: {}",
+            preference.id());
 
         return new ProcessPaymentResponse(
             paymentDTOMapper.toResponse(savedPayment),

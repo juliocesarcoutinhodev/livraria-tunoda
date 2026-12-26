@@ -68,13 +68,14 @@ public class CalculateShippingUseCase {
             return mapper.toResponse(savedQuote);
 
         } catch (Exception e) {
-            log.error("Erro ao calcular frete para cotação {}: {}", quoteId, e.getMessage());
+            log.error("Erro ao calcular frete para cotação {}: error={}",
+                quoteId, e.getClass().getSimpleName());
 
             // Em caso de erro, marca cotação como expirada
             quote.expire();
             shippingQuoteRepository.save(quote);
 
-            throw new BusinessException("Falha ao calcular opções de frete: " + e.getMessage());
+            throw new BusinessException("Falha ao calcular opções de frete");
         }
     }
 
@@ -93,11 +94,11 @@ public class CalculateShippingUseCase {
             shippingPayloadRepository.save(payload);
             log.debug("Payload bruto salvo para cotação {}", quoteId.getValue());
         } catch (JsonProcessingException e) {
-            log.warn("Erro ao serializar payload para cotação {}: {}",
-                quoteId.getValue(), e.getMessage());
+            log.warn("Erro ao serializar payload para cotação {}: error={}",
+                quoteId.getValue(), e.getClass().getSimpleName());
         } catch (Exception e) {
-            log.warn("Erro ao salvar payload para cotação {}: {}",
-                quoteId.getValue(), e.getMessage());
+            log.warn("Erro ao salvar payload para cotação {}: error={}",
+                quoteId.getValue(), e.getClass().getSimpleName());
         }
     }
 }

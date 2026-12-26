@@ -37,7 +37,7 @@ public class RecordBookMetricUseCase {
 
         } catch (Exception e) {
             log.error("Erro ao registrar métrica: book={}, event={}, error={}",
-                bookId, eventType, e.getMessage());
+                bookId, eventType, e.getClass().getSimpleName());
         }
     }
 }

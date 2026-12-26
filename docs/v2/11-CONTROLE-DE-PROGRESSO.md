@@ -8,7 +8,7 @@
 | --- | --- |
 | Entregas | 13 planejadas de 13. E01 em execução; nenhuma implementada, validada ou publicada. |
 | Decisões | 32 decisões de escopo aprovadas. 11 questões de negócio e 9 parâmetros em aberto. 15 propostas arquiteturais em avaliação. |
-| Verificação | 6 comparações com a V1, 66 critérios funcionais e 35 cenários técnicos previstos. Nenhuma execução registrada neste controle. |
+| Verificação | 6 comparações com a V1, 66 critérios funcionais e 35 cenários técnicos previstos. T01 em execução parcial: suíte backend 241/241 aprovada em 26/12/2026, sem marcadores sintéticos na saída do build. |
 | Referência | Código em `46e1ae4`. A revisão `be161d6` concluiu o planejamento documental. A referência efetiva deve ser conferida antes de cada entrega. |
 
 **Passagem ao desenvolvimento** — o aviso acompanha a entrega de 00.12. O [escopo inicial de E01](12-REVISAO-GERAL.md#passagem-para-e01) identifica componentes, impactos e verificações. E01 foi iniciada em 24/12/2026.
@@ -21,7 +21,7 @@ O link de cada entrega abre seu escopo, frentes, testes e critério de saída no
 
 | Entrega | Depende de | Execução | Validação | Próxima verificação ou parte pendente | Evidência |
 | --- | --- | --- | --- | --- | --- |
-| [E01](10-ROADMAP.md#L60) · Contenção de dados sensíveis | — | Em andamento | Parcial | Concluir SEG-01 (rotação das credenciais de desenvolvimento e decisão sobre o histórico) e concluir T01 com marcadores sintéticos nos logs da aplicação. | `backend/.env` retirado do rastreamento; SEG-08 corrigido em Melhor Envio e Mercado Pago com 6 testes novos; suíte backend 190/190. |
+| [E01](10-ROADMAP.md#L60) · Contenção de dados sensíveis | — | Em andamento | Parcial | Concluir SEG-01 (rotação das credenciais de desenvolvimento e decisão sobre histórico, admin padrão e coleções Postman) e confirmar T01 em execução ponta a ponta com DEBUG. Manter a distribuição suspensa até a contenção. | `backend/.env` fora do rastreamento; T01 com marcadores sintéticos em logs, respostas e health; métricas e rastros revisados; `./mvnw verify` 241/241 sem marcadores no build. |
 | [E02](10-ROADMAP.md#L71) · Referência verificável da V1 | — | Planejada | Não iniciada | Reproduzir o fluxo afetado da V1. Retomar migrações e navegadores a cada mudança aplicável. | — |
 | [E03](10-ROADMAP.md#L82) · Sessão e proteção dos caminhos existentes | E02 | Planejada | Não iniciada | Separar atendimento e consulta pública. Repetir a matriz com clientes em E04 e pedidos próprios em E09. | — |
 | [E04](10-ROADMAP.md#L93) · Cadastro, acesso e mensagens no Mailpit | E03 | Planejada | Não iniciada | Verificar cadastro, bloqueio em duas sessões e três mensagens de conta. Integrar o retorno ao carrinho em E09. | — |
@@ -163,7 +163,7 @@ Os links abrem as linhas de teste com os RNFs e os achados associados. As entreg
 
 | Cenário e foco | Entregas | Situação | Variante e evidência |
 | --- | --- | --- | --- |
-| [T01](09-PLANO-DE-TESTES.md#L184) · Configurações e registros sem dados protegidos | E01, E13 | Parcial | Interceptores de Melhor Envio e Mercado Pago validados com marcadores sintéticos em testes unitários e suíte 190/190 no backend. Faltam verificação ponta a ponta em logs com DEBUG, rotação das credenciais e decisão sobre o histórico. |
+| [T01](09-PLANO-DE-TESTES.md#L184) · Configurações e registros sem dados protegidos | E01, E13 | Parcial | Interceptores de Melhor Envio e Mercado Pago, autenticação/JWT, e-mail, pagamento/webhooks, exceções, `Request-ID` e paths com CEP/CPF validados com marcadores sintéticos em testes unitários; `./mvnw verify` 241/241 sem marcadores na saída. Faltam execução ponta a ponta com DEBUG em ambiente, rotação das credenciais e decisão sobre histórico e credencial administrativa padrão. |
 | [T02](09-PLANO-DE-TESTES.md#L185) · Build reproduzível e verificações do frontend | E02, E13 | NE | — |
 | [T03](09-PLANO-DE-TESTES.md#L186) · Base vazia e atualização da V1 em PostgreSQL 17 | E02, E13 | NE | — |
 | [T04](09-PLANO-DE-TESTES.md#L192) · Revogação após falha e renovação simultânea ao bloqueio | E03, E04 | NE | — |
@@ -233,7 +233,7 @@ As decisões em aberto ficam nas tabelas anteriores. Acompanhar aqui ocorrência
 
 | Entrega e origem | Ponto de atenção | Situação | Condição de encerramento ou retomada | Evidência |
 | --- | --- | --- | --- | --- |
-| E01 · SEG-01 | Material sensível versionado; credenciais identificadas como de desenvolvimento, sem ambiente em produção. | Em andamento | Rotacionar as credenciais de desenvolvimento, decidir o tratamento do histórico Git e concluir T01 antes de distribuir artefatos. | [Registro sem valores](06-DEBITOS-TECNICOS.md#L58) |
+| E01 · SEG-01 | Material sensível versionado; credenciais identificadas como de desenvolvimento, sem ambiente em produção. Credencial administrativa padrão e exemplos de login versionados em migration, documentação e coleções Postman. | Em andamento | Rotacionar as credenciais de desenvolvimento, decidir o tratamento do histórico Git e da credencial administrativa padrão/Postman, e confirmar T01 ponta a ponta antes de distribuir artefatos ou publicar. | [Registro sem valores](06-DEBITOS-TECNICOS.md#L58) |
 | E03 e E04 · V1-04 | A política do segundo login afeta o ensaio de bloqueio simultâneo. | Decisão pendente | Confirmar V2-ADR-04 e demonstrar o estado inicial das duas sessões antes do bloqueio. | [Caracterização](09-PLANO-DE-TESTES.md#L34) |
 | E12 · INT-04 | Havia alterações locais nos fontes e binários Jasper do pedido e do sub-relatório durante a preparação do controle. | Referência a conferir | Identificar a revisão dos quatro arquivos usados na geração dos PDFs e executar T27 com o artefato correspondente. | [Nota no roadmap](10-ROADMAP.md#L5) |
 
@@ -255,5 +255,6 @@ Registrar as versões da API e da web, a situação do esquema e do armazenament
 | 24/12/2026 | 00.12 | Revisão documental concluída. Aviso de transição para o desenvolvimento na entrega da revisão. Todas as entregas seguem planejadas. | [Resultado, ressalvas e escopo inicial](12-REVISAO-GERAL.md). Nenhuma ação operacional executada. |
 | 24/12/2026 | E01 | Início da contenção: `backend/.env` retirado do rastreamento do Git e mantido apenas local, ignorado por `backend/.gitignore`. Credenciais confirmadas como de desenvolvimento, sem ambiente em produção. Rotação, revisão do histórico e SEG-08 pendentes. | [SEG-01 e SEG-08](06-DEBITOS-TECNICOS.md). Próximo passo: corrigir o interceptor de frete (SEG-08) e executar T01. |
 | 24/12/2026 | E01 | SEG-08 corrigido: interceptores de Melhor Envio e Mercado Pago registram apenas método, caminho, status e duração; removidos os dumps de requisição/resposta dos clients; buffering de requisição removido dos RestTemplates. Testes com marcadores sintéticos adicionados. | `MelhorEnvioLoggingInterceptorTest` e `MercadoPagoLoggingInterceptorTest`; `./mvnw test` com 190 testes aprovados. Próximo passo: decidir rotação/histórico e concluir T01, depois iniciar E02. |
+| 26/12/2026 | E01 | T01 ampliado: logs, respostas de erro e health sem marcadores sensíveis em fluxos de sucesso, validação e falha; métricas e rastros revisados sem dados protegidos; `X-Request-ID` validado e paths com CEP/CPF mascarados em logs e respostas. Cobertura adicionada para autenticação/JWT, e-mail, pagamento/webhooks, Cnpja, frete, relatórios e handlers de segurança. `backend/.env` permanece fora do rastreamento. | `./mvnw verify` com 241 testes aprovados e zero marcadores sintéticos na saída; pendentes rotação das credenciais, decisão sobre histórico Git e credencial administrativa padrão/Postman, e validação ponta a ponta com DEBUG. Próximo passo: decisões e ações operacionais de SEG-01, depois iniciar E02. |
 
-**Próximo registro previsto** — conclusão da contenção de E01 (SEG-01 e SEG-08) e início de E02. Omitir valores, dados pessoais e conteúdo de arquivos de ambiente.
+**Próximo registro previsto** — conclusão da contenção de E01 (SEG-01 e T01) e início de E02. Omitir valores, dados pessoais e conteúdo de arquivos de ambiente.

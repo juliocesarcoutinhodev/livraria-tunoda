@@ -1,5 +1,6 @@
 package br.com.iraquitantunoda.livrariatunoda.infrastructure.security;
 
+import br.com.iraquitantunoda.livrariatunoda.infrastructure.web.support.RequestPathSanitizer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,11 +39,12 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
         if (correlationId == null) {
             correlationId = "no-correlation-id";
         }
+        String path = RequestPathSanitizer.sanitize(request);
 
-        log.warn("[{}] Tentativa de acesso nao autenticado ao endpoint: {} - Motivo: {}",
+        log.warn("[{}] Tentativa de acesso nao autenticado ao endpoint: {} - Error: {}",
                  correlationId,
-                 request.getRequestURI(),
-                 authException.getMessage());
+                 path,
+                 authException.getClass().getSimpleName());
 
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setStatus(HttpStatus.UNAUTHORIZED.value());
@@ -52,7 +54,7 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
         body.put("status", HttpStatus.UNAUTHORIZED.value());
         body.put("error", "Unauthorized");
         body.put("message", "Autenticacao necessaria. Por favor, faca login");
-        body.put("path", request.getRequestURI());
+        body.put("path", path);
         body.put("correlationId", correlationId);
 
         objectMapper.writeValue(response.getOutputStream(), body);

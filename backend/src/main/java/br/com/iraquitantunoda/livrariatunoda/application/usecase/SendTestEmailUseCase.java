@@ -16,7 +16,7 @@ public class SendTestEmailUseCase {
     private final EmailDispatchService emailDispatchService;
 
     public SendTestEmailResponse execute(SendTestEmailRequest request) {
-        log.info("Solicitado envio de email de teste para {}", request.to());
+        log.info("Solicitado envio de email de teste");
 
         var message = EmailMessage.ofText(request.to(), request.subject(), request.body());
         emailDispatchService.sendAsync(message);

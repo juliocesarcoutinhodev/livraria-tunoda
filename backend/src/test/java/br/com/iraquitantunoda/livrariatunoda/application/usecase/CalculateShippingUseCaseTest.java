@@ -9,6 +9,8 @@ import br.com.iraquitantunoda.livrariatunoda.domain.model.*;
 import br.com.iraquitantunoda.livrariatunoda.domain.model.vo.*;
 import br.com.iraquitantunoda.livrariatunoda.domain.repository.ShippingPayloadRepository;
 import br.com.iraquitantunoda.livrariatunoda.domain.repository.ShippingQuoteRepository;
+import br.com.iraquitantunoda.livrariatunoda.support.LogCapture;
+import ch.qos.logback.classic.Level;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -137,16 +139,46 @@ class CalculateShippingUseCaseTest {
     }
 
     @Test
-    @DisplayName("Deve marcar como expirada em caso de erro no cálculo")
+    @DisplayName("Deve marcar como expirada em caso de erro no cálculo sem expor detalhes")
     void shouldMarkAsExpiredOnCalculationError() {
+        var errorMarker = "SYNTHETIC-SHIPPING-ERROR-MARKER-6a9c";
         when(shippingQuoteRepository.findById(quoteId)).thenReturn(Optional.of(quote));
-        when(shippingCalculator.calculate(quote)).thenThrow(new RuntimeException("Erro API"));
+        when(shippingCalculator.calculate(quote)).thenThrow(new RuntimeException(errorMarker));
 
-        assertThrows(BusinessException.class, () -> useCase.execute(quoteId.getValue()));
+        try (var logs = new LogCapture(CalculateShippingUseCase.class, Level.TRACE)) {
+            var exception = assertThrows(BusinessException.class, () -> useCase.execute(quoteId.getValue()));
+
+            assertEquals("Falha ao calcular opções de frete", exception.getMessage());
+            assertFalse(exception.getMessage().contains(errorMarker));
+            assertTrue(logs.contains("RuntimeException"));
+            logs.assertNoSensitiveMarkers(errorMarker);
+        }
 
         verify(shippingQuoteRepository).findById(quoteId);
         verify(shippingCalculator).calculate(quote);
         verify(shippingQuoteRepository).save(quote);
+    }
+
+    @Test
+    @DisplayName("Deve ocultar detalhes ao falhar o salvamento do payload bruto")
+    void shouldNotLogDetailsWhenSavingRawPayloadFails() {
+        var payloadMarker = "SYNTHETIC-PAYLOAD-ERROR-MARKER-5d3b";
+        var calculatedQuote = createCalculatedQuote();
+        when(shippingQuoteRepository.findById(quoteId)).thenReturn(Optional.of(quote));
+        when(shippingCalculator.calculate(quote)).thenReturn(calculatedQuote);
+        when(shippingPayloadRepository.save(any(ShippingPayload.class)))
+            .thenThrow(new RuntimeException(payloadMarker));
+        when(shippingQuoteRepository.save(any(ShippingQuote.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(mapper.toResponse(any(ShippingQuote.class))).thenReturn(createMockResponse());
+
+        try (var logs = new LogCapture(CalculateShippingUseCase.class, Level.TRACE)) {
+            var result = useCase.execute(quoteId.getValue());
+
+            assertNotNull(result);
+            assertTrue(logs.contains("Erro ao salvar payload"));
+            assertTrue(logs.contains("RuntimeException"));
+            logs.assertNoSensitiveMarkers(payloadMarker);
+        }
     }
 
     private ShippingQuote createQuote() {

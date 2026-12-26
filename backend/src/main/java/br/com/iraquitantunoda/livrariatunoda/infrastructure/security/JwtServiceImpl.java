@@ -46,7 +46,7 @@ public class JwtServiceImpl implements JwtService {
         var expiration = now.plus(jwtExpiration, ChronoUnit.SECONDS);
 
         log.debug("Gerando access token para usuario: {} (expira em {}s)",
-                  user.getEmail().getValue(), jwtExpiration);
+                  user.getId().getValue(), jwtExpiration);
 
         return Jwts.builder()
             .subject(user.getId().getValue())
@@ -83,7 +83,7 @@ public class JwtServiceImpl implements JwtService {
             extractAllClaims(token);
             return !isTokenExpired(token);
         } catch (Exception e) {
-            log.warn("Token invalido: {}", e.getMessage());
+            log.warn("Token invalido: {}", e.getClass().getSimpleName());
             return false;
         }
     }

@@ -32,7 +32,7 @@ public class GetCurrentUserUseCase {
      * @return Dados basicos do usuario autenticado
      */
     public CurrentUserResponse execute(UserId userId, String email, UserRole role) {
-        log.info("Recuperando dados do usuario autenticado: {} (ID: {})", email, userId.getValue());
+        log.info("Recuperando dados do usuario autenticado (ID: {})", userId.getValue());
 
         return CurrentUserResponse.of(
             userId.getValue(),

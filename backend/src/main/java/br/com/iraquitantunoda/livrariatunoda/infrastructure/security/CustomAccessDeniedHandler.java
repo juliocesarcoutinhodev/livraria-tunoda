@@ -1,5 +1,6 @@
 package br.com.iraquitantunoda.livrariatunoda.infrastructure.security;
 
+import br.com.iraquitantunoda.livrariatunoda.infrastructure.web.support.RequestPathSanitizer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,11 +39,12 @@ public class CustomAccessDeniedHandler implements AccessDeniedHandler {
         if (correlationId == null) {
             correlationId = "no-correlation-id";
         }
+        String path = RequestPathSanitizer.sanitize(request);
 
-        log.warn("[{}] Acesso negado para usuario ao endpoint: {} - Motivo: {}",
+        log.warn("[{}] Acesso negado para usuario ao endpoint: {} - Error: {}",
                  correlationId,
-                 request.getRequestURI(),
-                 accessDeniedException.getMessage());
+                 path,
+                 accessDeniedException.getClass().getSimpleName());
 
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setStatus(HttpStatus.FORBIDDEN.value());
@@ -52,7 +54,7 @@ public class CustomAccessDeniedHandler implements AccessDeniedHandler {
         body.put("status", HttpStatus.FORBIDDEN.value());
         body.put("error", "Forbidden");
         body.put("message", "Acesso negado. Voce nao tem permissao para acessar este recurso");
-        body.put("path", request.getRequestURI());
+        body.put("path", path);
         body.put("correlationId", correlationId);
 
         objectMapper.writeValue(response.getOutputStream(), body);

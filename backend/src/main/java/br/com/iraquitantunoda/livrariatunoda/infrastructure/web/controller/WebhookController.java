@@ -33,12 +33,11 @@ public class WebhookController {
         @RequestParam(required = false) String type,
         @RequestParam(name = "data.id", required = false) String dataId
     ) {
-        log.info("Webhook recebido do Mercado Pago. Type: {}, Action: {}", event.type(), event.action());
-        log.debug("Payload completo do webhook: {}", event);
+        log.info("Webhook recebido do Mercado Pago");
 
         // Valida se é evento de pagamento
         if (!event.isPaymentEvent()) {
-            log.info("Evento ignorado. Tipo: {}", event.type());
+            log.info("Evento ignorado");
             return ResponseEntity.ok().build();
         }
 
@@ -60,8 +59,8 @@ public class WebhookController {
         } catch (Exception e) {
             // Mesmo em caso de erro, retorna 200 para o Mercado Pago não reenviar
             // O erro já foi logado pelo use case
-            log.error("Erro ao processar webhook. Payment ID do MP: {}. Erro: {}",
-                mercadoPagoPaymentId, e.getMessage());
+            log.error("Erro ao processar webhook. Payment ID do MP: {}. Error: {}",
+                mercadoPagoPaymentId, e.getClass().getSimpleName());
             return ResponseEntity.ok().build();
         }
     }

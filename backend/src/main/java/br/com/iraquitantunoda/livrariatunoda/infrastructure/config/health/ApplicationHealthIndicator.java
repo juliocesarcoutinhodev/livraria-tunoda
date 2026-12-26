@@ -37,7 +37,7 @@ public class ApplicationHealthIndicator implements HealthIndicator {
             }
         } catch (Exception e) {
             return Health.down()
-                .withDetail("error", e.getMessage())
+                .withDetail("error", e.getClass().getSimpleName())
                 .withDetail("status", "Application error")
                 .build();
         }

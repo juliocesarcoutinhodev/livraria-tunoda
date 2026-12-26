@@ -40,7 +40,8 @@ public class JasperOrderReportGenerator implements OrderReportGenerator {
             this.subReport = (JasperReport) JRLoader.loadObject(subStream);
             this.masterReport = (JasperReport) JRLoader.loadObject(masterStream);
         } catch (IOException | JRException ex) {
-            log.error("Erro ao carregar os templates do relatorio de pedido", ex);
+            log.error("Erro ao carregar os templates do relatorio de pedido: error={}",
+                ex.getClass().getSimpleName());
             throw new IllegalStateException("Falha ao inicializar templates de relatorio", ex);
         }
     }
@@ -55,7 +56,8 @@ public class JasperOrderReportGenerator implements OrderReportGenerator {
             JasperPrint print = JasperFillManager.fillReport(masterReport, parameters, connection);
             return JasperExportManager.exportReportToPdf(print);
         } catch (JRException | SQLException ex) {
-            log.error("Erro ao gerar relatorio do pedido {}", orderId, ex);
+            log.error("Erro ao gerar relatorio do pedido {}: error={}",
+                orderId, ex.getClass().getSimpleName());
             throw new BusinessException("Nao foi possivel gerar o relatorio do pedido");
         }
     }

@@ -10,6 +10,8 @@ import br.com.iraquitantunoda.livrariatunoda.domain.repository.OrderRepository;
 import br.com.iraquitantunoda.livrariatunoda.domain.repository.PaymentRepository;
 import br.com.iraquitantunoda.livrariatunoda.infrastructure.gateway.mercadopago.MercadoPagoClient;
 import br.com.iraquitantunoda.livrariatunoda.infrastructure.gateway.mercadopago.dto.MercadoPagoPaymentDetails;
+import br.com.iraquitantunoda.livrariatunoda.support.LogCapture;
+import ch.qos.logback.classic.Level;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -111,10 +113,11 @@ class ProcessMercadoPagoWebhookUseCaseTest {
     @DisplayName("Deve rejeitar payment e manter order pendente quando pagamento é rejeitado no MP")
     void shouldRejectPaymentAndKeepOrderPendingWhenPaymentRejected() {
         // Arrange
+        var statusDetailMarker = "SYNTHETIC-MP-STATUS-DETAIL-MARKER-7b2e";
         var paymentDetails = new MercadoPagoPaymentDetails(
             Long.parseLong(mercadoPagoPaymentId),
             "rejected",
-            "cc_rejected_insufficient_amount",
+            statusDetailMarker,
             externalReference,
             BigDecimal.valueOf(49.90),
             "BRL",
@@ -129,13 +132,16 @@ class ProcessMercadoPagoWebhookUseCaseTest {
         when(orderRepository.findById(order.getId())).thenReturn(Optional.of(order));
 
         // Act
-        useCase.execute(mercadoPagoPaymentId);
+        try (var logs = new LogCapture(ProcessMercadoPagoWebhookUseCase.class, Level.TRACE)) {
+            useCase.execute(mercadoPagoPaymentId);
 
-        // Assert
-        assertTrue(payment.isRejected());
-        assertTrue(order.isPending());
-        verify(paymentRepository).save(payment);
-        verify(orderRepository).save(order);
+            // Assert
+            assertTrue(payment.isRejected());
+            assertTrue(order.isPending());
+            logs.assertNoSensitiveMarkers(statusDetailMarker);
+            verify(paymentRepository).save(payment);
+            verify(orderRepository).save(order);
+        }
     }
 
     @Test
@@ -361,6 +367,7 @@ class ProcessMercadoPagoWebhookUseCaseTest {
     @DisplayName("Deve reverter confirmacao do pedido quando deducao de estoque falhar")
     void shouldRevertOrderConfirmationWhenStockDeductionFails() {
         // Arrange
+        var stockErrorMarker = "SYNTHETIC-STOCK-ERROR-MARKER-6d4a";
         var paymentDetails = new MercadoPagoPaymentDetails(
             Long.parseLong(mercadoPagoPaymentId),
             "approved",
@@ -377,12 +384,17 @@ class ProcessMercadoPagoWebhookUseCaseTest {
         when(mercadoPagoClient.getPaymentDetails(mercadoPagoPaymentId)).thenReturn(paymentDetails);
         when(paymentRepository.findByExternalReference(externalReference)).thenReturn(Optional.of(payment));
         when(orderRepository.findById(order.getId())).thenReturn(Optional.of(order));
-        doThrow(new RuntimeException("Estoque insuficiente"))
+        doThrow(new RuntimeException(stockErrorMarker))
             .when(deductStockFromOrderUseCase).execute(any(Order.class));
 
         // Act & Assert
-        var exception = assertThrows(Exception.class, () -> useCase.execute(mercadoPagoPaymentId));
-        assertTrue(exception.getMessage().contains("Erro ao deduzir estoque"));
+        try (var logs = new LogCapture(ProcessMercadoPagoWebhookUseCase.class, Level.TRACE)) {
+            var exception = assertThrows(Exception.class, () -> useCase.execute(mercadoPagoPaymentId));
+            assertTrue(exception.getMessage().contains("Erro ao deduzir estoque"));
+            assertFalse(exception.getMessage().contains(stockErrorMarker));
+            assertTrue(logs.contains("RuntimeException"));
+            logs.assertNoSensitiveMarkers(stockErrorMarker);
+        }
 
         // Pedido deve ser expirado em caso de falha (estava PENDING antes do webhook)
         assertTrue(order.isExpired());

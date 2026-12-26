@@ -66,9 +66,9 @@ public class MelhorEnvioClient {
                 .toList();
 
             if (!optionsWithError.isEmpty()) {
-                log.warn("Melhor Envio retornou {} opções com erro:", optionsWithError.size());
+                log.warn("Melhor Envio retornou {} opções com erro", optionsWithError.size());
                 optionsWithError.forEach(option ->
-                    log.warn("  - Serviço: {}, Erro: {}", option.name(), option.error())
+                    log.warn("  - Serviço: {}", option.name())
                 );
             }
 

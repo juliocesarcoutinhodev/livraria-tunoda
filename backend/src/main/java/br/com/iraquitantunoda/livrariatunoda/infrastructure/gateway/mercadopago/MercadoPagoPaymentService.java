@@ -43,7 +43,7 @@ public class MercadoPagoPaymentService implements PaymentGatewayService {
         var request = buildPreferenceRequest(order, payment);
         var response = client.createPreference(request);
 
-        log.info("Preferência criada. ID: {}, URL: {}", response.id(), response.getPaymentUrl());
+        log.info("Preferência criada. ID: {}", response.id());
 
         return toPaymentPreference(response);
     }

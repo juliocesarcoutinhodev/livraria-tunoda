@@ -96,8 +96,8 @@ public class RefreshTokenUseCase {
 
         // Verifica se usuario ainda esta ativo
         if (user.isBlocked()) {
-            log.warn("Tentativa de renovacao de token de usuario bloqueado: {}",
-                     user.getEmail().getValue());
+            log.warn("Tentativa de renovacao de token de usuario bloqueado. UserId: {}",
+                     user.getId().getValue());
             throw new BusinessException("Usuario bloqueado. Entre em contato com o administrador");
         }
 
@@ -120,8 +120,8 @@ public class RefreshTokenUseCase {
         );
         refreshTokenRepository.save(newRefreshToken);
 
-        log.info("Tokens renovados com sucesso para usuario: {} (ID: {})",
-                 user.getEmail().getValue(), user.getId().getValue());
+        log.info("Tokens renovados com sucesso para usuario (ID: {})",
+                 user.getId().getValue());
 
         return AuthenticationResponse.of(
             accessToken,

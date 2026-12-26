@@ -30,10 +30,11 @@ public class CnpjaClient {
             if (e.getStatusCode() == HttpStatus.NOT_FOUND) {
                 throw new ResourceNotFoundException("CEP não encontrado");
             }
-            log.error("Erro ao consultar CNPJa: status={} body={}", e.getStatusCode(), e.getResponseBodyAsString());
+            log.error("Erro ao consultar CNPJa: status={} error={}",
+                e.getStatusCode().value(), e.getClass().getSimpleName());
             throw new BusinessException("Falha ao consultar CEP");
         } catch (Exception e) {
-            log.error("Erro inesperado ao consultar CNPJa: {}", e.getMessage());
+            log.error("Erro inesperado ao consultar CNPJa: error={}", e.getClass().getSimpleName());
             throw new BusinessException("Falha ao consultar CEP");
         }
     }

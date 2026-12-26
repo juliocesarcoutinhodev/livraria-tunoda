@@ -49,25 +49,25 @@ public class LoginUseCase {
      */
     @Transactional
     public AuthenticationResponse execute(LoginRequest request) {
-        log.info("Tentativa de login para email: {}", request.email());
+        log.info("Tentativa de login");
 
         // Busca usuario por email
         var email = Email.of(request.email());
         var user = userRepository.findByEmail(email)
             .orElseThrow(() -> {
-                log.warn("Tentativa de login com email inexistente: {}", request.email());
+                log.warn("Tentativa de login com email inexistente");
                 return new BusinessException("Credenciais invalidas");
             });
 
         // Valida senha
         if (!user.validatePassword(request.password(), passwordEncoder)) {
-            log.warn("Tentativa de login com senha incorreta para email: {}", request.email());
+            log.warn("Tentativa de login com senha incorreta");
             throw new BusinessException("Credenciais invalidas");
         }
 
         // Verifica se usuario esta ativo
         if (user.isBlocked()) {
-            log.warn("Tentativa de login de usuario bloqueado: {}", request.email());
+            log.warn("Tentativa de login de usuario bloqueado");
             throw new BusinessException("Usuario bloqueado. Entre em contato com o administrador");
         }
 
@@ -88,8 +88,7 @@ public class LoginUseCase {
         );
         refreshTokenRepository.save(refreshToken);
 
-        log.info("Login bem-sucedido para usuario: {} (ID: {})",
-                 user.getEmail().getValue(), user.getId().getValue());
+        log.info("Login bem-sucedido para usuario (ID: {})", user.getId().getValue());
 
         return AuthenticationResponse.of(
             accessToken,
