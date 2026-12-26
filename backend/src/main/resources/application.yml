@@ -76,6 +76,7 @@ mercado-pago:
   pending-url: ${MERCADO_PAGO_PENDING_URL:http://localhost:3000/payment/pending}
   notification-url: ${MERCADO_PAGO_NOTIFICATION_URL:http://localhost:8080/api/webhooks/mercadopago}
   statement-descriptor: ${MERCADO_PAGO_STATEMENT_DESCRIPTOR:Livraria Tunoda}
+  auto-return: ${MERCADO_PAGO_AUTO_RETURN:}
   create-preference-endpoint: ${MERCADO_PAGO_CREATE_PREFERENCE_ENDPOINT:/checkout/preferences}
   get-payment-endpoint: ${MERCADO_PAGO_GET_PAYMENT_ENDPOINT:/v1/payments/{id}}
 

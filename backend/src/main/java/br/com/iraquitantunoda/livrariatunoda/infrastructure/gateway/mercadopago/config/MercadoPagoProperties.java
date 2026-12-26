@@ -51,6 +51,9 @@ public class MercadoPagoProperties {
     @NotBlank(message = "Statement descriptor e obrigatorio")
     private String statementDescriptor;
 
+    // Redirecionamento automatico apos aprovacao ("approved"). Vazio desativa.
+    private String autoReturn;
+
     // Endpoints da API - configuráveis caso a API mude
     @NotBlank(message = "Endpoint de criar preferencia e obrigatorio")
     private String createPreferenceEndpoint;

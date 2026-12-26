@@ -85,12 +85,17 @@ public class MercadoPagoPaymentService implements PaymentGatewayService {
         return new MercadoPagoPreferenceRequest(
             List.of(item),
             backUrls,
-            null,
+            normalizeAutoReturn(),
             payment.getId().getValue(), // externalReference = paymentId
             properties.getNotificationUrl(),
             properties.getStatementDescriptor(),
             paymentMethods
         );
+    }
+
+    private String normalizeAutoReturn() {
+        var autoReturn = properties.getAutoReturn();
+        return (autoReturn == null || autoReturn.isBlank()) ? null : autoReturn.trim();
     }
 
     /**

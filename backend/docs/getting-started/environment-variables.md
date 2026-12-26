@@ -150,6 +150,9 @@ MERCADO_PAGO_NOTIFICATION_URL=http://localhost:8080/api/webhooks/mercadopago
 # Descrição que aparece na fatura do cartão
 MERCADO_PAGO_STATEMENT_DESCRIPTOR=Livraria Tunoda
 
+# Redirecionamento automático após aprovação ("approved"). Vazio desativa; use só em produção com URLs HTTPS.
+MERCADO_PAGO_AUTO_RETURN=
+
 # Endpoints da API
 MERCADO_PAGO_CREATE_PREFERENCE_ENDPOINT=/checkout/preferences
 MERCADO_PAGO_GET_PAYMENT_ENDPOINT=/v1/payments/{id}
