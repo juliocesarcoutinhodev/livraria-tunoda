@@ -26,7 +26,7 @@ type LoggerImpl = <T>(
 /**
  * Logger middleware para Zustand
  *
- * Loga todas as mudanças de estado no console em desenvolvimento.
+ * Registra apenas o nome da store, sem estado, ações ou dados do usuário.
  *
  * @param f - State creator function
  * @param name - Nome da store (para identificação nos logs)
@@ -52,31 +52,9 @@ const loggerImpl: LoggerImpl = (f, name) => (set, get, store) => {
   // Wrapper para o set que adiciona logging
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const loggedSet: typeof set = (partial: any, replace?: any) => {
-    // Apenas loga em desenvolvimento
+    set(partial, replace);
     if (process.env.NODE_ENV === "development") {
-      const prevState = get();
-      set(partial, replace);
-      const nextState = get();
-
-      console.groupCollapsed(
-        `%c🔄 ${name || "Store"} Update`,
-        "color: #3b82f6; font-weight: bold;"
-      );
-      console.log(
-        "%cPrevious State:",
-        "color: #ef4444; font-weight: bold;",
-        prevState
-      );
-      console.log(
-        "%cNext State:",
-        "color: #10b981; font-weight: bold;",
-        nextState
-      );
-      console.log("%cAction:", "color: #f59e0b; font-weight: bold;", partial);
-      console.groupEnd();
-    } else {
-      // Em produção, apenas executa o set sem logging
-      set(partial, replace);
+      console.debug("[Zustand] Atualização", name || "Store");
     }
   };
 

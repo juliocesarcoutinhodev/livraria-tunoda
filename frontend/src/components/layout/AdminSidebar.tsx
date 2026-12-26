@@ -116,8 +116,8 @@ export default function AdminSidebar() {
     try {
       await logout.mutateAsync();
       router.push("/login");
-    } catch (error) {
-      console.error("Erro ao fazer logout:", error);
+    } catch {
+      console.error("Erro ao fazer logout.");
       router.push("/login");
     }
   };

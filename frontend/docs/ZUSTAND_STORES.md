@@ -482,7 +482,7 @@ function GlobalLoading() {
 
 **Arquivo**: `src/store/middleware/logger.ts`
 
-Loga todas as mudanças de estado no console em desenvolvimento.
+Registra somente o nome da store atualizada. Os dados do usuário, o conteúdo da ação e os estados anterior e seguinte ficam fora do console.
 
 ```typescript
 import { logger } from "@/store/middleware/logger";
@@ -500,10 +500,7 @@ const myStore = create(
 
 **Output no console (dev):**
 ```
-🔄 MyStore Update
-  Previous State: { count: 0 }
-  Next State: { count: 1 }
-  Action: { count: 1 }
+[Zustand] Atualização MyStore
 ```
 
 ---
